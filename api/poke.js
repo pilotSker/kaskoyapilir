@@ -1,4 +1,4 @@
-// Dürtme: giriş yapmış kullanıcı başka birinin telefonuna bildirim gönderir
+// Dürtme / test / yönetici duyurusu: tek Apps Script çağrısı + paralel gönderim
 const webpush = require('web-push');
 const APPS_URL = process.env.APPS_SCRIPT_URL || 'https://script.google.com/macros/s/AKfycbwSn0Fg6c5crShQLu48u78oREJLMtycYhrQy62_-Rpzbe1ZBZWWUCxlkuXrXynnXzQ-/exec';
 
@@ -14,29 +14,23 @@ module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'method' });
   const token = String(req.headers['x-token'] || '');
-  const to = String((req.body || {}).to || '').toLowerCase();
+  const body = req.body || {};
+  const to = String(body.to || '').toLowerCase();
+  const msg = String(body.msg || '').slice(0, 120);
   if (!token || !to) return res.status(400).json({ ok: false, error: 'Eksik bilgi' });
-  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY || !process.env.PUSH_SECRET) {
-    return res.status(500).json({ ok: false, error: 'Sunucu ayarları eksik (VAPID ve PUSH_SECRET değişkenleri)' });
+  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
+    return res.status(500).json({ ok: false, error: 'Sunucu ayarları eksik (VAPID değişkenleri)' });
   }
   try {
-    const c = await apps({ action: 'poke_check', token, to });
+    const c = await apps({ action: 'poke_go', token, to });
     if (!c.ok) return res.status(200).json({ ok: false, error: c.error === 'Bilinmeyen işlem' ? 'Apps Script kodunu güncelleyip yeniden dağıtman gerekiyor.' : (c.error || 'Hata') });
     webpush.setVapidDetails('mailto:admin@kasko.app', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
-    const t = await apps({ action: 'push_targets', secret: process.env.PUSH_SECRET, all: true, only: to, peek: true, n: 1 });
-    if (!t.ok) return res.status(200).json({ ok: false, error: t.error || 'Abonelik listesi alınamadı' });
+    const title = to === '*' || to === 'self' ? 'KASKO YKS' : c.from + ' seni dürttü';
+    const text = to === 'self' ? 'Test bildirimi: bildirimler çalışıyor.' : (msg || 'Kalk, çalış!');
     let sent = 0;
-    for (const x of t.targets) {
-      for (const s of x.subs) {
-        try {
-          await webpush.sendNotification(s, JSON.stringify({ title: 'KASKO YKS', body: c.from + ' seni dürttü. Kalk, çalış!', url: './' }));
-          sent++;
-        } catch (e) {}
-      }
-    }
-    if (!sent) return res.status(200).json({ ok: false, error: to + ' bildirimleri açmamış ya da cihazına ulaşılamadı.' });
-    await apps({ action: 'poke_done', token, to });
-    return res.status(200).json({ ok: true });
+    await Promise.all(c.subs.map((s) => webpush.sendNotification(s, JSON.stringify({ title, body: text, url: './' })).then(() => { sent++; }).catch(() => {})));
+    if (!sent) return res.status(200).json({ ok: false, error: 'Bildirim cihaza ulaşmadı (abonelik geçersiz olabilir, Ayarlar’dan kapatıp tekrar aç).' });
+    return res.status(200).json({ ok: true, gonderilen: sent });
   } catch (e) {
     return res.status(200).json({ ok: false, error: 'Sunucu hatası: ' + String((e && e.message) || e).slice(0, 100) });
   }

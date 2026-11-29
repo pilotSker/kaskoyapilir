@@ -23,6 +23,10 @@ module.exports = async (req, res) => {
   webpush.setVapidDetails('mailto:admin@kasko.app', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
   const test = q.test === '1';
   const poke = q.poke ? String(q.poke) : '';
+  if (!test && !poke) {
+    const cl = await apps({ action: 'push_claim', secret: process.env.PUSH_SECRET });
+    if (!cl.go) return res.status(200).json({ atlandi: 'Bugün zaten gönderildi' });
+  }
   const t = await apps({ action: 'push_targets', secret: process.env.PUSH_SECRET, all: true, n: MSG.length, peek: test || !!poke, only: poke });
   if (!t.ok) return res.status(502).json({ error: t.error || 'Apps Script hatasi (yeni kodu dagittin mi?)' });
   let sent = 0;
