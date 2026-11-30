@@ -4,5 +4,8 @@
     "api/push.js": { "maxDuration": 60 },
     "api/poke.js": { "maxDuration": 30 }
   },
-  "crons": [{ "path": "/api/push", "schedule": "0 20 * * *" }]
+  "crons": [
+    { "path": "/api/push", "schedule": "0 20 * * *" },
+    { "path": "/api/push?morning=1", "schedule": "0 7 * * *" }
+  ]
 }
