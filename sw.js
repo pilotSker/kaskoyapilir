@@ -1,5 +1,5 @@
 // Hızlı açılış: önce ağ (2 sn), yavaşsa/çevrimdışıysa önbellek. Sayfaya ek.js eklenir. Bildirimler de burada gösterilir.
-const C = 'kasko-v4';
+const C = 'kasko-v6';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then((c) => c.addAll(['./', './index.html', './icon-180.png', './logo.jpg'])).catch(() => {}));
@@ -7,10 +7,16 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim()));
 });
+// Sayfaya ek.js eklenir ve sunucu geçici hata verince oturumun kapanması engellenir
+const PATCHES = [[
+  'else{clearToken();showAuth(r.auth===false?"Oturum süresi doldu, tekrar giriş yap.":"")}}',
+  'else if(r.auth===false){clearToken();showAuth("Oturum süresi doldu, tekrar giriş yap.")}else{ME=lsGet("yks-user")||"";if(ME){hideAuth();renderAcc();syMsg("Sunucu şu an yanıt vermiyor, çevrimdışı çalışılıyor.")}else showAuth("Sunucu şu an yanıt vermiyor.")}}',
+]];
 async function inject(res) {
   try {
-    const t = await res.text();
-    const out = t.indexOf('ek.js') >= 0 ? t : t.replace('</body>', '<script src="ek.js" defer></script></body>');
+    let t = await res.text();
+    for (const [a, b] of PATCHES) t = t.split(a).join(b);
+    const out = t.indexOf('ek2.js') >= 0 ? t : t.replace('</body>', '<script src="ek.js" defer></script><script src="ek2.js" defer></script></body>');
     return new Response(out, { status: res.status, statusText: res.statusText, headers: { 'content-type': 'text/html; charset=utf-8' } });
   } catch (e) { return res; }
 }
