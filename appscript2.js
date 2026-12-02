@@ -12,7 +12,7 @@ function presSet_(req) {
   let idx = [];
   try { idx = JSON.parse(c.get('pr_index') || '[]'); } catch (e) {}
   if (req.on) {
-    c.put(k, JSON.stringify({ u: u, s: Number(req.since) || Date.now() }), 180);
+    c.put(k, JSON.stringify({ u: u, s: Number(req.since) || Date.now() }), 21600);
     if (idx.indexOf(k) < 0) idx.push(k);
   } else c.remove(k);
   c.put('pr_index', JSON.stringify(idx.slice(-200)), 21600);

@@ -1,39 +1,42 @@
-/* KASKO ek modülü 3 (ek3.js): şu an çalışanlar, net hedefi, yazı boyutu, sıralama animasyonu. */
+/* KASKO ek modülü 3 (ek3.js): sıralama (canlı çalışanlar, sessiz yenileme), sol menü ölçüsü, deneme gelişimi satırı. */
 try{(function(){
 if(window.__EK3)return;window.__EK3=1;
 var st=document.createElement("style");st.textContent=[
-"@media (min-width:760px) and (orientation:landscape){#nav2 button{font-size:1.05rem!important;font-weight:600;padding:9px 14px!important;color:var(--ink)}#nav2 button:not(.on){opacity:.88}#nav2 button svg{width:22px!important;height:22px!important}.sb-brand{font-size:1.15rem!important}.sb-sep{font-size:.78rem!important}}",
+"@media (min-width:760px) and (orientation:landscape){#nav2 button{font-size:.95rem!important;font-weight:500!important;padding:8px 14px!important}#nav2 button svg{width:22px!important;height:22px!important}.sb-brand{font-size:1.05rem!important}.sb-sep{font-size:.72rem!important}}",
 ".pd .pb{animation:none}",
-".livebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.livebar>b{font-size:.9rem}.lv{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--barbg);font-size:.85rem}.lv i{width:8px;height:8px;border-radius:50%;background:#2fb26a;box-shadow:0 0 6px rgba(47,178,106,.8)}",
-".ng input{width:150px;max-width:100%}"
+".livebar{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:.85rem}",
+".lvdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fb26a;box-shadow:0 0 6px rgba(47,178,106,.8);margin-left:6px;vertical-align:middle}",
+".lvt{font-size:.72rem;color:#2fb26a;margin-left:6px;font-weight:600}"
 ].join("");document.head.appendChild(st);
 
-/* şu an çalışanlar */
-var LIVE=[],LIVESIG="",lastRun=false,lastBeat=0,liveOk=true;
-function pres(on){try{api("pres",{on:on,since:(window.T2&&T2.t0)||Date.now()}).catch(function(){})}catch(e){}}
+/* sıralama: sayaç açık olanlar herkeste yeşil noktayla görünür */
+var LIVE=[],lastRun=false,lastBeat=0,LSIG="";
+function pres(on){try{api("pres",{on:on,since:(window.T2&&(T2.st||T2.t0))||Date.now()}).catch(function(){})}catch(e){}}
 setInterval(function(){var run=!!(window.T2&&T2.run),n=Date.now();if(run&&(!lastRun||n-lastBeat>60000)){pres(true);lastBeat=n}else if(!run&&lastRun){pres(false)}lastRun=run},4000);
-function since(s){var m=Math.max(0,Math.floor((Date.now()-s)/60000));return m<1?"şimdi başladı":m+" dk"}
-function liveHtml(){if(!liveOk)return"";return'<div class="livebar"><b>Şu an çalışanlar</b>'+(LIVE.length?LIVE.map(function(x){return'<span class="lv"><i></i>'+esc(x.u)+" · "+since(x.s)+'</span>'}).join(""):'<span style="color:var(--mut);font-size:.85rem">Şu an kimse sayaç açmadı</span>')+'</div>'}
-var _rbK=renderBoard;renderBoard=function(){_rbK();var el=$("siraOut");if(el)el.insertAdjacentHTML("afterbegin",liveHtml())};
+function since(s){var m=Math.max(0,Math.floor((Date.now()-s)/60000));return m<1?"şimdi":m<60?m+" dk":Math.floor(m/60)+" sa "+(m%60)+" dk"}
+function decorate(){var el=$("siraOut");if(!el)return;[].forEach.call(el.querySelectorAll(".lvdot,.lvt,.livebar"),function(n){n.remove()});
+ var m={};LIVE.forEach(function(x){m[String(x.u).toLowerCase()]=x});
+ [].forEach.call(el.querySelectorAll(".pn,.task .t>div:first-child"),function(n){var x=m[n.textContent.replace(/\s*\(sen\)\s*$/,"").trim().toLowerCase()];if(x)n.insertAdjacentHTML("beforeend",'<i class="lvdot"></i><span class="lvt">'+since(x.s)+'</span>')});
+ if(LIVE.length)el.insertAdjacentHTML("afterbegin",'<div class="livebar"><i class="lvdot" style="margin:0"></i><b>'+LIVE.length+' kişi şu an çalışıyor</b></div>')}
+var _rbK=renderBoard;renderBoard=function(){_rbK();decorate()};
 function loadLive(){if(document.hidden)return;var s=$("sira");if(!s||s.classList.contains("hide"))return;
- api("live").then(function(r){if(r&&r.ok){var sig=JSON.stringify((r.live||[]).map(function(x){return x.u+x.s}));liveOk=true;if(sig!==LIVESIG||true){LIVESIG=sig;LIVE=r.live||[];renderBoard()}}else if(r&&r.error==="Bilinmeyen işlem"){liveOk=false}}).catch(function(){})}
-setInterval(loadLive,40000);
+ api("live").then(function(r){if(r&&r.ok){var sig=JSON.stringify((r.live||[]).map(function(x){return x.u+x.s}));if(sig!==LSIG){LSIG=sig;LIVE=r.live||[];decorate()}}}).catch(function(){})}
+setInterval(loadLive,45000);setInterval(function(){var s=$("sira");if(s&&!s.classList.contains("hide")&&LIVE.length)decorate()},60000);
 document.addEventListener("click",function(e){if(e.target.closest('#nav2 [data-go="sira"]'))setTimeout(loadLive,350)});
 
-/* net hedefi */
-function ngMax(t){return(EXAMS[t]||[]).reduce(function(a,x){return a+x[1]},0)}
-function ngList(t){return S.denemeler.filter(function(x){return x.type===t}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0})}
-function ngNums(t){return ngList(t).map(function(x){return Number(totNet(x))||0})}
-function ngCard(t){var n=ngNums(t),g=Number((S.cfg.netGoals||{})[t])||0,mx=ngMax(t),last=n.length?n[n.length-1]:0,best=n.length?Math.max.apply(null,n):0,l3=n.slice(-3),avg=l3.length?l3.reduce(function(a,b){return a+b},0)/l3.length:0,p=g?Math.min(100,Math.max(0,last/g*100)):0;
- return'<div class="card ng" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;margin:0 0 6px"><b>Net hedefi · '+esc(t)+'</b><span style="color:var(--mut);font-size:.85rem">'+(g?r2(last)+" / "+g:"hedef yok")+'</span></div>'+(g?'<div class="bar"><i style="width:'+p+'%"></i></div><small style="display:block;margin-top:6px">'+(last>=g?"Hedefe ulaştın!":"Hedefe "+r2(g-last)+" net kaldı")+" · en iyi "+r2(best)+" · son 3 ort. "+r2(avg)+'</small>':'<small>Bu tür için hedef net belirle, ilerlemeni burada takip et.</small>')+'<div class="row" style="margin:8px 0 0"><input type="number" id="ngIn" step="0.25" min="0" max="'+mx+'" placeholder="Hedef net (en çok '+mx+')" value="'+(g||"")+'"><button class="sm" data-act="ngSave:'+esc(t)+'">Kaydet</button>'+(g?'<button class="ghost sm" data-act="ngDel:'+esc(t)+'">Kaldır</button>':"")+'</div></div>'}
-var _raK=renderAnaliz;renderAnaliz=function(){_raK();var o=$("aOut");if(o)o.insertAdjacentHTML("afterbegin",ngCard($("aType").value))};
-function ngHome(){var g=S.cfg.netGoals||{},ks=Object.keys(g).filter(function(k){return g[k]>0&&ngList(k).length});if(!ks.length)return;var h=$("home2");
- var rows=ks.map(function(t){var n=ngNums(t),last=n[n.length-1],p=Math.min(100,Math.max(0,last/g[t]*100));return'<div style="margin-bottom:8px"><div class="row" style="margin:0 0 4px;justify-content:space-between"><span>'+esc(t)+'</span><span style="color:var(--mut)">'+r2(last)+" / "+g[t]+'</span></div><div class="bar"><i style="width:'+p+'%"></i></div></div>'}).join("");
- var el=document.createElement("div");el.className="card";el.style.marginBottom="12px";el.innerHTML='<b>Net hedefi</b><div style="margin-top:8px">'+rows+'</div>';
- var gr=h.querySelector(".ringw"),gc=gr&&gr.closest(".card");if(gc&&gc.parentNode)gc.parentNode.insertBefore(el,gc);else h.insertBefore(el,h.firstChild)}
-var _rhK=renderHome;renderHome=function(){_rhK();try{ngHome()}catch(e){}};
-document.addEventListener("click",function(e){var el=e.target.closest("[data-act]");if(!el)return;var a=el.getAttribute("data-act").split(":"),k=a[0];
- if(k==="ngSave"){var t=a[1],v=parseFloat($("ngIn").value),mx=ngMax(t);if(!(v>0))return;v=Math.min(v,mx);S.cfg.netGoals=S.cfg.netGoals||{};S.cfg.netGoals[t]=v;save();renderAnaliz();renderHome();toast("Hedef kaydedildi")}
- else if(k==="ngDel"){if(S.cfg.netGoals)delete S.cfg.netGoals[a[1]];save();renderAnaliz();renderHome()}});
-try{renderHome();renderAnaliz()}catch(e){}
+/* sıralama yenilenirken "Yükleniyor" göstermesin, veri değişmediyse çizmesin */
+var BSIG="",LASTP=null;
+loadBoard=async function(){var had=!!BD.u&&LASTP===BD.p;LASTP=BD.p;if(!had){BD.u=null;BD.err="";renderBoard()}var r0=prange(BD.p);
+ try{var r=await api("board",{from:r0.from,to:r0.to});if(r.ok){var sig=BD.p+JSON.stringify(r.users);if(!had||sig!==BSIG){BD.u=r.users;BD.err="";BSIG=sig;renderBoard()}}else if(!had){BD.err=r.error==="Bilinmeyen işlem"?"Sıralama için sunucu kodu güncellenmeli.":(r.error||"Yüklenemedi.");renderBoard()}}
+ catch(e){if(!had){BD.err="Sunucuya ulaşılamadı.";renderBoard()}}};
+
+/* net hedefi: mevcut hedef (Analiz sekmesi) deneme gelişimi satırında, tek ve küçük */
+(function(){var g=S.cfg&&S.cfg.netGoals;if(g){S.hedef=S.hedef||{};Object.keys(g).forEach(function(k){if(!S.hedef[k])S.hedef[k]=g[k]});delete S.cfg.netGoals;try{save()}catch(e){}}})();
+function trendLine(){var card=[].filter.call($("home2").querySelectorAll(".card"),function(c){var b=c.querySelector("b");return b&&b.textContent==="Deneme gelişimi"})[0];if(!card)return;
+ var sub=card.querySelector("b").nextElementSibling;if(!sub)return;var m=sub.textContent.match(/^(.*?) · son net/);if(!m)return;var ty=m[1],
+ nets=S.denemeler.filter(function(x){return x.type===ty}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0}).map(function(x){return Number(totNet(x))||0});if(!nets.length)return;
+ var last=nets[nets.length-1],l3=nets.slice(-3),avg=l3.reduce(function(a,b){return a+b},0)/l3.length,g=S.hedef&&S.hedef[ty];
+ sub.textContent=ty+" · son net "+r2(last)+" · ort. "+r2(avg)+(g?" · hedef "+g+(last>=g?" (ulaştın)":" ("+r2(g-last)+" kaldı)"):"")}
+var _rhK=renderHome;renderHome=function(){_rhK();try{trendLine()}catch(e){}};
+try{renderHome()}catch(e){}
 })()}catch(err){console.warn("ek3.js",err)}
