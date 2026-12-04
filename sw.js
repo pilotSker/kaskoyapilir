@@ -1,5 +1,5 @@
 // Hızlı açılış: önce ağ (2 sn), yavaşsa/çevrimdışıysa önbellek. Sayfaya ek.js eklenir. Bildirimler de burada gösterilir.
-const C = 'kasko-v8';
+const C = 'kasko-v9';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then((c) => c.addAll(['./', './index.html', './icon-180.png', './logo.jpg'])).catch(() => {}));
@@ -16,7 +16,7 @@ async function inject(res) {
   try {
     let t = await res.text();
     for (const [a, b] of PATCHES) t = t.split(a).join(b);
-    const out = t.indexOf('ek4.js') >= 0 ? t : t.replace('</body>', '<script src="ek.js" defer></script><script src="ek2.js" defer></script><script src="ek3.js" defer></script><script src="ek4.js" defer></script></body>');
+    const out = t.indexOf('ek5.js') >= 0 ? t : t.replace('</body>', '<script src="ek.js" defer></script><script src="ek2.js" defer></script><script src="ek3.js" defer></script><script src="ek4.js" defer></script><script src="ek5.js" defer></script></body>');
     return new Response(out, { status: res.status, statusText: res.statusText, headers: { 'content-type': 'text/html; charset=utf-8' } });
   } catch (e) { return res; }
 }
