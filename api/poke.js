@@ -26,7 +26,7 @@ module.exports = async (req, res) => {
     if (!c.ok) return res.status(200).json({ ok: false, error: c.error === 'Bilinmeyen işlem' ? 'Apps Script kodunu güncelleyip yeniden dağıtman gerekiyor.' : (c.error || 'Hata') });
     webpush.setVapidDetails('mailto:admin@kasko.app', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
     const title = to === '*' || to === 'self' ? 'KASKO YKS' : c.from + ' seni dürttü';
-    const text = to === 'self' ? 'Test bildirimi: bildirimler çalışıyor.' : (msg || 'Kalk, çalış!');
+    const text = to === 'self' ? (body.kind === 'timer' && msg ? msg : 'Test bildirimi: bildirimler çalışıyor.') : (msg || 'Kalk, çalış!');
     let sent = 0;
     await Promise.all(c.subs.map((s) => webpush.sendNotification(s, JSON.stringify({ title, body: text, url: './' })).then(() => { sent++; }).catch(() => {})));
     if (!sent) return res.status(200).json({ ok: false, error: 'Bildirim cihaza ulaşmadı (abonelik geçersiz olabilir, Ayarlar’dan kapatıp tekrar aç).' });
