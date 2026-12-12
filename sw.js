@@ -1,5 +1,5 @@
 // Hızlı açılış: önce ağ (2 sn), yavaşsa/çevrimdışıysa önbellek. Sayfaya ek.js eklenir. Bildirimler de burada gösterilir.
-const C = 'kasko-v11';
+const C = 'kasko-v12';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then((c) => c.addAll(['./', './index.html', './icon-180.png', './logo.jpg'])).catch(() => {}));
@@ -18,7 +18,7 @@ async function inject(res) {
     for (const [a, b] of PATCHES) t = t.split(a).join(b);
     t = t.replace(/<meta name="theme-color"[^>]*>/g, '');
     if (t.indexOf('id="crit"') < 0) t = t.replace('</head>', '<style id="crit">@media (min-width:760px) and (orientation:landscape){html:not(.ekready) #nav2{visibility:hidden}#nav2 button{font-size:1.02rem!important;font-weight:500!important}.sb-brand b{font-size:1.3rem!important;font-weight:800!important}}html,body{overscroll-behavior-y:none}</style><script>setTimeout(function(){document.documentElement.classList.add("ekready")},2500)</script></head>');
-    const out = t.indexOf('ek7.js') >= 0 ? t : t.replace('</body>', '<script src="ek.js" defer></script><script src="ek2.js" defer></script><script src="ek3.js" defer></script><script src="ek4.js" defer></script><script src="ek5.js" defer></script><script src="ek6.js" defer></script><script src="ek7.js" defer></script></body>');
+    const out = t.indexOf('ek8.js') >= 0 ? t : t.replace('</body>', '<script src="ek.js" defer></script><script src="ek2.js" defer></script><script src="ek3.js" defer></script><script src="ek4.js" defer></script><script src="ek5.js" defer></script><script src="ek6.js" defer></script><script src="ek7.js" defer></script><script src="ek8.js" defer></script></body>');
     return new Response(out, { status: res.status, statusText: res.statusText, headers: { 'content-type': 'text/html; charset=utf-8' } });
   } catch (e) { return res; }
 }

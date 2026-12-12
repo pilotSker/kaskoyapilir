@@ -4,6 +4,8 @@ function extraAction_(req) {
   if (req.action === 'live') return presLive_(req);
   if (req.action === 'jest_get') return jestGet_(req);
   if (req.action === 'jest_set') return jestSet_(req);
+  if (req.action === 'jest_seen') return jestSeen_(req);
+  if (req.action === 'jest_log') return jestLog_(req);
   return { ok: false, error: 'Bilinmeyen işlem' };
 }
 
@@ -60,4 +62,24 @@ function jestSet_(req) {
     for (let i = 0, k = 0; i < raw.length; i += 40000, k++) sh.appendRow([t_(to), t_(k), t_(raw.substr(i, 40000))]);
   }
   return { ok: true };
+}
+
+// Alıcı sürprizi açtığında hangi adıma geldiğini kaydeder (son 30 kayıt)
+function jestSeen_(req) {
+  const u = auth_(req.token);
+  if (!u) return { ok: false, auth: false, error: 'Oturum yok' };
+  const p = PropertiesService.getScriptProperties(), k = 'jestseen_' + u;
+  let l = [];
+  try { l = JSON.parse(p.getProperty(k) || '[]'); } catch (e) {}
+  l.push({ t: Date.now(), s: Math.max(0, Math.min(5, Number(req.step) || 0)), p: Math.max(0, Number(req.photo) || 0) });
+  p.setProperty(k, JSON.stringify(l.slice(-30)));
+  return { ok: true };
+}
+
+function jestLog_(req) {
+  const g = adminGate_(req);
+  if (g) return g;
+  let l = [];
+  try { l = JSON.parse(PropertiesService.getScriptProperties().getProperty('jestseen_' + normUser_(req.to)) || '[]'); } catch (e) {}
+  return { ok: true, log: l };
 }
