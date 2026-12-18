@@ -22,7 +22,7 @@ window.__decor=decorate;var _rbK=renderBoard;renderBoard=function(){_rbK();decor
 function loadLive(){if(document.hidden)return;var s=$("sira");if(!s||s.classList.contains("hide"))return;
  api("live").then(function(r){if(r&&r.ok){var sig=JSON.stringify((r.live||[]).map(function(x){return x.u+x.s}));if(sig!==LSIG){LSIG=sig;LIVE=r.live||[];decorate()}}}).catch(function(){})}
 setInterval(loadLive,45000);setInterval(function(){var s=$("sira");if(s&&!s.classList.contains("hide")&&LIVE.length)decorate()},60000);
-document.addEventListener("click",function(e){if(e.target.closest('#nav2 [data-go="sira"]'))setTimeout(loadLive,350)});
+document.addEventListener("click",function(e){if(e.target.closest('#nav2 [data-go="sira"],[data-m="goto"][data-t="sira"]'))setTimeout(loadLive,350)});
 
 /* sıralama yenilenirken "Yükleniyor" göstermesin, veri değişmediyse çizmesin */
 var BSIG="",LASTP=null;
@@ -32,11 +32,5 @@ loadBoard=async function(){var had=!!BD.u&&LASTP===BD.p;LASTP=BD.p;if(!had){BD.u
 
 /* net hedefi: mevcut hedef (Analiz sekmesi) deneme gelişimi satırında, tek ve küçük */
 (function(){var g=S.cfg&&S.cfg.netGoals;if(g){S.hedef=S.hedef||{};Object.keys(g).forEach(function(k){if(!S.hedef[k])S.hedef[k]=g[k]});delete S.cfg.netGoals;try{save()}catch(e){}}})();
-function trendLine(){var card=[].filter.call($("home2").querySelectorAll(".card"),function(c){var b=c.querySelector("b");return b&&b.textContent==="Deneme gelişimi"})[0];if(!card)return;
- var sub=card.querySelector("b").nextElementSibling;if(!sub)return;var m=sub.textContent.match(/^(.*?) · son net/);if(!m)return;var ty=m[1],
- nets=S.denemeler.filter(function(x){return x.type===ty}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0}).map(function(x){return Number(totNet(x))||0});if(!nets.length)return;
- var last=nets[nets.length-1],l3=nets.slice(-3),avg=l3.reduce(function(a,b){return a+b},0)/l3.length,g=S.hedef&&S.hedef[ty];
- sub.textContent=ty+" · son net "+r2(last)+" · ort. "+r2(avg)+(g?" · hedef "+g+(last>=g?" (ulaştın)":" ("+r2(g-last)+" kaldı)"):"")}
-var _rhK=renderHome;renderHome=function(){_rhK();try{trendLine()}catch(e){}};
 try{renderHome()}catch(e){}
 })()}catch(err){console.warn("ek3.js",err)}

@@ -25,7 +25,7 @@ var _dl=DERSL;DERSL=function(){return["Paragraf"].concat(_dl().filter(function(x
 [].forEach.call(document.querySelectorAll("select"),function(s){var f=s.options[0];if(f&&f.textContent==="TYT Türkçe"&&![].some.call(s.options,function(o){return o.textContent==="Paragraf"})){var o=document.createElement("option");o.textContent="Paragraf";s.insertBefore(o,f)}});
 
 /* soru sayısı girilip sonuç girilmediyse: boş değil, "çözüldü" sayılır */
-function qEntry(k,ders,n){return{id:Date.now()+Math.floor(Math.random()*1e6),date:T,ders:ders||"Genel",n:n,d:null,b:0,rk:k,auto:1}}
+function qEntry(k,ders,n){return{id:Date.now()+Math.floor(Math.random()*1e6),date:resultDate(k),ders:ders||"Genel",n:n,d:null,b:0,rk:k,auto:1}}
 (function(){if(!S.cfg.autoQ){S.tasks.forEach(function(t){if(t.done)t._aq=1});S.cfg.autoQ=1}})();
 function syncAuto(){var ch=false;S.tasks.forEach(function(t){var k="t"+t.id,has=S.sorular.some(function(s){return s.rk===k});
  if(t.done&&t.n>0&&!t._aq&&!has&&!(S.res[k]&&(S.res[k].d+S.res[k].y>0))){S.sorular.push(qEntry(k,t.subj,t.n));t._aq=1;ch=true}
@@ -37,7 +37,7 @@ var _at=addTaskV2;addTaskV2=function(){var yap=$("mSt")&&$("mSt").value==="1",d=
   var t={id:Date.now(),title:ti,subj:ders,due:$("mDue").value||T,done:true,n:n,_aq:1};S.tasks.push(t);S.sorular.push(qEntry("t"+t.id,ders,n));save();closeModal();rr();return}
  _at()};
 var _sr=saveRes;saveRes=function(k){var N=$("xN")?parseInt($("xN").value,10)||0:0;
- if(N>0&&$("xD").value===""&&$("xY").value===""&&$("xB").value===""){var i=resInfo(k);if(!i)return;var dk=parseInt($("xK").value,10)||0;clearRes(k);S.res[k]={d:0,y:0,b:0,dk:dk,n:N,unk:1};S.sorular.push(qEntry(k,i.ders,N));if(dk>0)S.logs.push({date:iso(now6()),subj:i.ders||GENEL,sec:dk*60,rk:k});markDone(k);save();closeModal();rr();return}
+ if(N>0&&$("xD").value===""&&$("xY").value===""&&$("xB").value===""){var i=resInfo(k);if(!i)return;var dk=parseInt($("xK").value,10)||0;clearRes(k);S.res[k]={d:0,y:0,b:0,dk:dk,n:N,unk:1};S.sorular.push(qEntry(k,i.ders,N));if(dk>0)S.logs.push({date:resultDate(k),subj:i.ders||GENEL,sec:dk*60,rk:k});markDone(k);save();closeModal();rr();return}
  _sr(k)};
 $("mdl").addEventListener("click",function(e){var b=e.target.closest('[data-m="doneOnly"]');if(!b)return;var k=b.getAttribute("data-k"),i=resInfo(k);if(i&&i.n>0&&!S.sorular.some(function(s){return s.rk===k})){S.sorular.push(qEntry(k,i.ders,i.n));var t=S.tasks.filter(function(x){return"t"+x.id===k})[0];if(t)t._aq=1;save();rr()}});
 
@@ -59,7 +59,7 @@ function scrApps(list){var m={};list.forEach(function(x){x.apps.forEach(function
 function enhanceOzet(){var out=$("ozOut"),card=out&&out.querySelector(".card");if(!card)return;var rg=prange(OZ.p);
  [].forEach.call(card.querySelectorAll(".stat"),function(t){var sp=t.querySelector("span"),b=t.querySelector("b");if(sp&&b&&sp.textContent==="Biten ödev"&&/\/0$/.test(b.textContent.trim()))t.remove()});
  [].forEach.call(card.querySelectorAll("h3"),function(h){if(h.textContent==="Yapılmayan ödevler"){var nx=h.nextElementSibling;if(nx&&nx.classList.contains("empty")){nx.remove();h.remove()}}});
- var rows=dayRows(rg),mx=Math.max.apply(null,rows.map(function(r){return r.m}).concat([1])),html="";
+ var rows=dayRows(rg).filter(function(r){return r.m>0||r.q>0}),mx=Math.max.apply(null,rows.map(function(r){return r.m}).concat([1])),html="";
  if(rows.length)html+='<h3>Günlük çalışma ve soru</h3>'+rows.map(function(r){return'<div class="bl"><span>'+esc(r.a)+'</span><div class="bar"><i style="width:'+(r.m/mx*100)+'%"></i></div><span>'+fmtMin(r.m)+' · '+r.q+' soru</span></div>'}).join("");
  var sc=scrIn(rg);if(sc.length){var tot=sum(sc,function(x){return x.m}),ap=scrApps(sc);html+='<h3>Ekran süresi</h3><div class="empty" style="padding:0 0 6px">Toplam '+fmtMin(tot)+' · günlük ort. '+fmtMin(tot/sc.length)+'</div>'+sc.map(function(x){return'<div class="bl"><span>'+esc(dayName(x.d))+'</span><div class="bar"><i style="width:'+Math.min(100,x.m/Math.max.apply(null,sc.map(function(y){return y.m}))*100)+'%"></i></div><span>'+fmtMin(x.m)+'</span></div>'}).join("")+(ap.length?'<div class="empty" style="padding:6px 0 0">En çok: '+ap.map(function(a){return esc(a.ad)+' '+fmtMin(a.dk)}).join(' · ')+'</div>':'')}
  var grid=card.querySelector(".grid.stats");if(grid&&html)grid.insertAdjacentHTML("afterend",html)}

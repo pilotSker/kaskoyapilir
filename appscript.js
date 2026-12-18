@@ -283,7 +283,11 @@ function statOf_(d) {
   const days = {};
   (d.logs || []).forEach(l => { const x = days[l.date] || (days[l.date] = { m: 0, q: 0 }); x.m += l.sec / 60; });
   (d.sorular || []).forEach(s => { const x = days[s.date] || (days[s.date] = { m: 0, q: 0 }); x.q += s.n; });
-  return { days: days, c31: (d.sayac && d.sayac.a) || 0 };
+  // Aynı toplam XP ve seviye hesabı index.html içindeki xpOf / lvOf ile kullanılır.
+  const minutes = (d.logs || []).reduce((n, l) => n + l.sec / 60, 0);
+  const questions = (d.sorular || []).reduce((n, s) => n + Number(s.n), 0);
+  const xp = Math.floor(minutes + questions * .5 + (d.tasks || []).filter(t => t.done).length * 10);
+  return { level: Math.floor(Math.sqrt(xp / 50)) + 1, days: days, c31: (d.sayac && d.sayac.a) || 0 };
 }
 
 function putStat_(u, d) {
@@ -296,26 +300,27 @@ function board_(req) {
   if (!auth_(req.token)) return { ok: false, auth: false, error: 'Oturum yok' };
   const from = String(req.from || '0000-00-00'), to = String(req.to || '9999-99-99');
   const cache = CacheService.getScriptCache();
-  const ck = 'board_' + (cache.get('bv') || '0') + '_' + from + '_' + to;
+  const ck = 'board_lv_' + (cache.get('bv') || '0') + '_' + from + '_' + to;
   const c = cache.get(ck);
   if (c) return JSON.parse(c);
   const names = rows_(sheetOf_('_Kullanicilar', ['kullanici', 'salt', 'hash', 'olusturma']), 4).map(r => String(r[0]));
   const st = {};
   rows_(sheetOf_('_Istatistik', ['kullanici', 'json']), 2).forEach(r => { try { st[String(r[0])] = JSON.parse(String(r[1])); } catch (e) {} });
   let get = null;
+  const pm = profMap_();
   const users = names.map(u => {
     let s = st[u];
-    if (!s) {
+    if (!s || !s.level) {
       if (!get) get = userData_();
       const d = get(u);
-      if (d) { s = statOf_(d); putStat_(u, d); } else s = { days: {}, c31: 0 };
+      if (d) { s = statOf_(d); putStat_(u, d); }
+      else if (!s) s = { days: {}, c31: 0, level: 1 };
     }
     let min = 0, q = 0;
     Object.keys(s.days).forEach(day => { if (day >= from && day <= to) { min += s.days[day].m; q += s.days[day].q; } });
-    return { u: u, min: Math.round(min), q: q, c31: s.c31 || 0 };
+    return { u: u, min: Math.round(min), q: q, c31: s.c31 || 0, av: Object.assign({}, pm[u], {level: s.level || 1}) };
   });
-  const pm = profMap_();
-  users.forEach(x => { x.av = pm[x.u] || {}; });
+
   const out = { ok: true, users: users };
   try { cache.put(ck, JSON.stringify(out), 60); } catch (e) {}
   return out;
