@@ -1011,3 +1011,27 @@ window.Analysis25={facts,packet};
  window.addEventListener("focus",check);
  setInterval(()=>{if(!document.hidden)check()},15000);
 })();
+;(()=>{
+ const nav=document.getElementById("nav2"),mdl=document.getElementById("mdl");
+ function reset(){
+  if(document.body.dataset.tab!=="ozet")return;
+  const scroller=document.querySelector("#shell28>.wrap");
+  if(scroller)scroller.scrollTop=0;
+  if(document.scrollingElement)document.scrollingElement.scrollTop=0;
+ }
+ nav.addEventListener("click",e=>{
+  if(e.target.closest('[data-go="ozet"]')){reset();requestAnimationFrame(reset)}
+ });
+ new MutationObserver(()=>{
+  const sheet=mdl.querySelector(".sheet.v23-wide");if(!sheet)return;
+  const head=sheet.querySelector(".v23-top+.v23-top");
+  if(head){
+   const back=head.previousElementSibling.querySelector("[data-vgo=more]");
+   if(back){const first=head.previousElementSibling;head.prepend(back);first.remove()}
+  }
+  mdl.scrollTop=sheet.scrollTop=0;
+  const grid=sheet.querySelector(".v23-menu");if(grid)grid.scrollTop=0;
+  for(const x of sheet.querySelectorAll('button[data-m=close]'))x.setAttribute("aria-label","Kapat");
+ }).observe(mdl,{childList:true});
+})();
+

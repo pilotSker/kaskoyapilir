@@ -972,3 +972,48 @@ html:root[data-look=kehribar]{--drop28:url("data:image/svg+xml,%3Csvg xmlns='htt
  #analiz .filters28 #aN{padding-inline-start:9px}
 }
 @media (max-width:355px){#analiz .filters28{grid-template-columns:1fr}}
+
+/* Keep the title outside the scroll area. Reserve the safe area on the outer panel. */
+@media screen {
+ #mdl:not(.hide) .sheet.v23-more{
+  display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+  overflow:hidden;overscroll-behavior:none;margin:0;animation:none;transform:none
+ }
+ #mdl .sheet.v23-more>h2{
+  position:static;align-self:start;margin:0;padding:0 0 12px;line-height:1.25;
+  border-bottom:1px solid var(--line);min-width:0
+ }
+ #mdl .sheet.v23-more>h2 button,#mdl .v23-top button[data-m=close]{
+  flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;
+  line-height:1;font-size:1.5rem
+ }
+ #mdl .sheet.v23-more>.v23-menu{
+  min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:none;
+  align-content:start;grid-auto-rows:max-content;padding:12px 0 8px;scroll-padding-block:12px
+ }
+ #mdl .sheet.v23-more>.v23-menu>.mi{height:auto;min-height:60px;white-space:normal;line-height:1.32;margin:0}
+ #mdl .v23-top h2{min-width:0;text-align:center;overflow-wrap:anywhere;line-height:1.25}
+ #ozet>.ex24-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px 0 2px;margin:0 0 10px}
+ #ozet>.ex24-actions>button{
+  display:flex;align-items:center;justify-content:center;min-height:48px;height:auto;
+  min-width:0;padding:10px 6px;line-height:1.35;font-size:.91rem;text-align:center;white-space:normal;overflow-wrap:anywhere
+ }
+}
+@media screen and (max-width:740px),screen and (max-height:510px) and (pointer:coarse){
+ body #mdl:not(.hide):has(>.sheet.v23-wide){
+  inset:0;width:100%;height:100%;height:100dvh;max-height:100%;
+  box-sizing:border-box;overflow:hidden;overscroll-behavior:none;align-items:stretch;
+  padding:calc(10px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px));
+  background:var(--card)
+ }
+ body #mdl:not(.hide)>.sheet.v23-wide{
+  width:100%;height:100%;max-height:100%;min-height:0;padding:0;border:0;border-radius:0;
+  box-shadow:none;margin:0;animation:none;transform:none;overscroll-behavior-y:none
+ }
+ body #mdl .v23-wide .v23-top{top:0;position:sticky;background:var(--card);z-index:5;padding:0 0 8px;min-height:52px}
+ body #mdl .v23-wide .v23-top button:first-child{padding-right:0;line-height:1.35}
+ body #mdl .sheet.v23-more>.v23-menu>.mi{animation:none}
+ #shell28>.wrap:has(>#ozet:not(.hide)){padding-top:calc(16px + env(safe-area-inset-top,0px));overflow-anchor:none}
+}
+@media screen and (max-width:340px){#ozet>.ex24-actions{grid-template-columns:1fr}}
+
