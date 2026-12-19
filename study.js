@@ -167,6 +167,125 @@ let trendSkip=0;
     field.closest(".card")?.scrollIntoView({block:"start"});
     if(!draft)$("dName").focus({preventScroll:true});
   }
+// One x unit is one exam. The same Hermite curve drives the stroke, derivative and integral.
+  function examCurve(points,nets){
+    const diff=nets.slice(1).map((v,i)=>v-nets[i]), ref=nets.findIndex(v=>v!==nets[0]);
+    const scale=ref>0?(points[ref].y-points[0].y)/(nets[ref]-nets[0]):0;
+    let path="";
+    points.forEach((p,i)=>{
+      const a=diff[i-1],b=diff[i];
+      p.slope=i===0?b||0:b==null?a:a*b>0?2*a*b/(a+b):0;
+      p.area=0;p.angle=0;
+      if(!i){path=`M${p.x} ${p.y}`;return}
+      const prior=points[i-1],dx=p.x-prior.x;
+      prior.angle=prior.slope*scale/dx;p.angle=p.slope*scale/dx;
+      p.area=prior.area+(nets[i-1]+nets[i])/2+(prior.slope-p.slope)/12;
+      path+=` C${prior.x+dx/3} ${prior.y+prior.slope*scale/3} ${p.x-dx/3} ${p.y-p.slope*scale/3} ${p.x} ${p.y}`;
+    });
+    return path;
+  }
+  function chartTouch(){
+    const style=document.createElement('style');
+    style.textContent=`
+    .ky-chart[data-curve],.ky-chart[data-curve] *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+    #home2 .ky-chart[data-curve],#home2 .ky-chart[data-curve] .ky-point{touch-action:pan-y pinch-zoom}
+    .ky-chart[data-curve] .ky-point{min-height:44px}
+    .ky-chart[data-curve] .ky-point[data-hold]:before{width:12px;height:12px;background:var(--plot,var(--ink));box-shadow:0 0 0 5px var(--line)}
+    .ky-chart .net31{position:absolute;z-index:6;display:grid;gap:3px;pointer-events:none;bottom:calc(100% + 5px);
+     max-width:100%;min-width:min(190px,100%);font-size:.78rem;line-height:1.3;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:13px;
+     text-align:left;padding:9px 12px;box-shadow:0 6px 15px #0002;font-variant-numeric:tabular-nums}
+    .ky-chart .net31 strong{color:var(--plot,var(--ink));font-size:.8rem}
+    .ky-chart .net31 div{display:flex;gap:12px;justify-content:space-between}
+    .ky-chart .net31 small{color:var(--mut);font-size:.7rem}
+    .ky-chart .net31-mark{pointer-events:none}
+    .ky-trend .hold31{display:block;color:var(--mut);font-size:.69rem;line-height:1.35;margin:4px 0 0}
+    `;
+    document.head.append(style);
+    const chartOf=el=>el?.closest?.(".ky-chart[data-curve]");
+    const dots=el=>Array.from(el.querySelectorAll(".ky-point"));
+    function nearest(el,x){
+      const r=el.getBoundingClientRect(),t=(x-r.left)*100/(r.width||1);
+      return dots(el).reduce((a,b)=>Math.abs(parseFloat(b.style.left)-t)<Math.abs(parseFloat(a.style.left)-t)?b:a);
+    }
+    let state,wait,linger,blockClick;
+    function clear(){
+      clearTimeout(wait);clearTimeout(linger);
+      document.querySelectorAll('.net31,.net31-mark').forEach(n=>n.remove());
+      document.querySelectorAll('.ky-point[data-hold]').forEach(n=>n.removeAttribute("data-hold"));
+    }
+    function show(el,dot){
+      if(!el.isConnected)return;
+      clear();
+      const p=dot.dataset,idx=Number(p.index),count=dots(el).length;
+      const x=parseFloat(dot.style.left),y=parseFloat(dot.style.top),m=Number(p.angle),dx=Math.min(10,18/(Math.abs(m)||1));
+      const from=+el.dataset.curve,until=from+idx;
+      const box=document.createElement("aside");box.className="net31";box.setAttribute("role","status");
+      box.style[x<50?"right":"left"]="0";
+      const slope=Number(p.slope),sign=slope>0?"+":"";
+      box.innerHTML=`<strong>${until}. deneme · ${netText(+p.net)} net</strong>`+(count<2?
+        "<small>İntegral ve türev için iki deneme gerekli.</small>":
+        `<div>∫ İntegral <b>${netText(+p.area)} net·deneme</b></div><div>f′ Türev <b>${sign}${netText(slope)} net/deneme</b></div><small>${idx?`${from}. denemeden ${until}. denemeye kadar`:"Görünen eğrinin başlangıcı"}</small>`);
+      const line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('class','net31-mark');
+      const start=Math.max(0,x-dx),end=Math.min(100,x+dx);
+      line.setAttribute("d",`M${x} 100V${y}`+(count>1?` M${start} ${y+(start-x)*m} L${end} ${y+(end-x)*m}`:""));
+      line.setAttribute("stroke","currentColor");line.setAttribute("stroke-dasharray","4 3");line.setAttribute("fill","none");
+      el.querySelector("svg").append(line);dot.setAttribute("data-hold","");el.append(box);
+      if(box.getBoundingClientRect().top<8){box.style.bottom="auto";box.style.top="0"}
+    }
+    function cancel(){state=null;clear()}
+    function begin(e){
+      if(state){cancel();return}
+      if(linger)clear();
+      const el=chartOf(e.target),pos=e.touches?.[0]||e;
+      if(!el||e.button>0||e.isPrimary===false||e.touches?.length>1)return;
+      // Own the chart gesture before the older drag-only handler runs.
+      e.stopPropagation();blockClick=null;
+      const s=state={el,dot:nearest(el,pos.clientX),x:pos.clientX,y:pos.clientY,id:e.pointerId,drag:false,held:false};
+      if(s.id!=null)try{el.setPointerCapture(s.id)}catch{}
+      wait=setTimeout(()=>{if(state===s&&el.isConnected){s.held=true;show(el,s.dot)}},430);
+    }
+    function move(e){
+      const s=state;if(!s||s.id!==e.pointerId)return;
+      const pos=e.touches?.[0]||e,dx=Math.abs(s.x-pos.clientX),dy=Math.abs(s.y-pos.clientY);
+      if(!s.drag&&dx<10&&dy<10)return;
+      if(!s.drag&&dy>dx){cancel();return}
+      clearTimeout(wait);s.drag=true;
+      const dot=nearest(s.el,pos.clientX);
+      if(s.held){if(s.dot!==dot)show(s.el,dot)}
+      else if(dot.getAttribute('aria-pressed')!=='true')dot.click();
+      s.dot=dot;
+    }
+    function end(e){
+      const s=state;if(!s||s.id!==e.pointerId)return;
+      clearTimeout(wait);state=null;
+      if(!s.drag&&!s.held&&s.el.isConnected)s.dot.click();
+      blockClick={el:s.el,until:Date.now()+650};
+      if(s.held)linger=setTimeout(clear,2000);
+    }
+    for(const name of ['selectstart','contextmenu','dragstart'])document.addEventListener(name,e=>{
+      if(chartOf(e.target))e.preventDefault()
+    },true);
+    document.addEventListener('click',e=>{
+      if(blockClick&&blockClick.el===chartOf(e.target)&&e.detail&&Date.now()<blockClick.until){
+        e.stopImmediatePropagation();e.preventDefault()
+      }
+    },true);
+    const pointer="PointerEvent" in window;
+    for(const [name,fn] of [[pointer?'pointerdown':'touchstart',begin],[pointer?'pointermove':'touchmove',move],[pointer?'pointerup':'touchend',end],[pointer?'pointercancel':'touchcancel',cancel]]){
+      document.addEventListener(name,fn,{capture:true,passive:true});
+    }
+    if(!pointer){
+      document.addEventListener('mousedown',begin,true);document.addEventListener('mousemove',move,true);document.addEventListener('mouseup',end,true);
+    }
+    window.addEventListener("blur",cancel);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel()});
+    document.addEventListener("keydown",e=>{
+      if(e.key==="Escape")cancel();
+      if(e.target.matches?.(".ky-point")&&e.key===" "&&!e.repeat){e.preventDefault();show(chartOf(e.target),e.target);linger=setTimeout(clear,3500)}
+    });
+  }
+
+  chartTouch();
   function trend(){
     const {type,choices,records,end}=trendData();
     const exams=records.slice(trendSkip,trendSkip+7).reverse();
@@ -182,11 +301,7 @@ let trendSkip=0;
     const lo=has?Math.min(...range):0,hi=has?Math.max(...range):1;
     const height=v=>!has?14:hi===lo?43:76-(v-lo)*62/(hi-lo);
     const points=nets.map((v,i)=>({x:n===1?50:6+i*88/(n-1), y:height(v)}));
-    let path=has?`M${points[0].x} ${points[0].y}`:"";
-    points.slice(1).forEach(({x,y},i)=>{
-      const mid=(points[i].x+x)/2;
-      path+=` C${mid} ${points[i].y} ${mid} ${y} ${x} ${y}`;
-    });
+    const path=examCurve(points,nets);
     return `<div class="card ky-trend">
       <div class="ky-trend-head"><b>Deneme gelişimi</b><small>${esc(type)}</small>
         ${n>1?`<span class="ky-delta">${delta>0?"+":""}${netText(delta)} net</span>`:""}</div>
@@ -196,7 +311,7 @@ let trendSkip=0;
         <div>Ort. net ${has?`<small>(son ${few.length})</small>`:""}<strong>${has?netText(avg):"—"}</strong></div>
         <div>${goal?'<i class="lp-goal-mark"></i>':""}Hedef<strong>${goal?netText(goal):"—"}</strong></div>
       </div>
-      <div class="ky-chart${has?"":" ky-chart-empty"}">
+      <div class="ky-chart${has?"":" ky-chart-empty"}" ${has?`data-curve="${records.length-trendSkip-n+1}"`:""}>
       <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" preserveAspectRatio="none">
         <defs><linearGradient id="kyNetLight" x1="0" y1="0" x2="0" y2="1">
           <stop stop-color="currentColor" stop-opacity=".33"/>
@@ -210,7 +325,7 @@ let trendSkip=0;
       </svg>
       ${points.map(({x,y},i)=>{
         const title=`${shortDate(exams[i].date)} · ${netText(nets[i])} net`;
-        return `<button class="ky-point" style="left:${x}%;top:${y}%" data-study="net" data-index="${i}" data-summary="${summary(nets[i])}" aria-label="${title}" aria-pressed="${i===n-1}"></button>
+        return `<button class="ky-point" style="left:${x}%;top:${y}%" data-study="net" data-index="${i}" data-net="${nets[i]}" data-angle="${points[i].angle}" data-slope="${points[i].slope}" data-area="${points[i].area}" data-summary="${summary(nets[i])}" aria-label="${title}" aria-pressed="${i===n-1}"></button>
           <span style="left:${x}%">${fd(exams[i].date)}</span>`;
       }).join("")}
       ${has?"":`<button class="trend-add" data-study="addExam">+ İlk denemeni ekle</button>`}
@@ -218,6 +333,7 @@ let trendSkip=0;
       ${end?`<div class="trend-browse"><button class="ghost sm" data-study="older" ${trendSkip===end?"disabled":""}>‹ Eski</button><small>${records.length-trendSkip-n+1}–${records.length-trendSkip} / ${records.length} deneme</small><button class="ghost sm" data-study="newer" ${trendSkip===0?"disabled":""}>Yeni ›</button></div>`:""}
       ${has?`<div class="ky-chart-caption"><span aria-live="polite">${shortDate(exams[n-1].date)} · ${netText(last)} net</span>
         <span>${summary(last)}</span></div>
+      ${n>1?'<small class="hold31">İntegral ve türev için bir noktaya basılı tut.</small>':""}
       <button class="ky-loss-link" ${Object.keys(exams[n-1].sc||{}).length?"":"hidden"} data-study="loss" data-index="${n-1}">${ic("bars",16)}<span>Ders bazlı net kaybı</span>${ic("chev",15)}</button>`:`<div class="ky-chart-caption">Henüz ${esc(type)} sonucu yok. İlk netin burada görünecek.</div>`}
     </div>`;
   }
