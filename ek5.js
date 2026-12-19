@@ -32,15 +32,7 @@ function achBanner(names){var n=0;(function go(){if(busy()&&n++<40)return setTim
  requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add("on")})});setTimeout(function(){if(d.parentNode){d.classList.remove("on");setTimeout(function(){d.remove()},500)}},8000)})()}
 UI28.banner=achBanner;
 
-/* barlar: sekmeye girince yalnızca bir kez, sonraki otomatik yenilemelerde tekrar etmez */
-var ENTRY=null,raf=0;
-function tryAnim(){raf=0;if(!ENTRY||ENTRY.done||Date.now()-ENTRY.t>4000)return;var sec=document.querySelector("section:not(.hide)");if(!sec)return;
- var bars=sec.querySelectorAll(".bar i,.pd .pb,.bm-bar i"),rows=sec.querySelectorAll(".bm-p,.bm-r");if(!bars.length&&!rows.length)return;ENTRY.done=true;if(RM)return;
- [].forEach.call(sec.querySelectorAll(".bar i,.bm-bar i"),function(el){el.style.transformOrigin="left";el.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:650,easing:"ease-out"})});
- [].forEach.call(sec.querySelectorAll(".pd .pb"),function(el){el.style.transformOrigin="bottom";el.animate([{transform:"scaleY(.15)",opacity:.2},{transform:"scaleY(1)",opacity:1}],{duration:600,easing:"cubic-bezier(.2,1,.3,1)"})});
- [].forEach.call(rows,function(el,i){el.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:420,delay:Math.min(i,10)*45,easing:"ease-out",fill:"backwards"})})}
-document.addEventListener("click",function(e){if(e.target.closest("#nav2 [data-go],#tabs [data-t]")){ENTRY={t:Date.now(),done:false};setTimeout(tryAnim,160)}},true);
-new MutationObserver(function(){if(ENTRY&&!ENTRY.done&&!raf)raf=requestAnimationFrame(tryAnim)}).observe(document.body,{childList:true,subtree:true});
+/* Section content remains stable on navigation. */
 
 /* halka %100: yeşil */
 function ringFix(){[].forEach.call(document.querySelectorAll(".ringw"),function(w){var full=/^\s*100%/.test((w.querySelector(".ringt")||{}).textContent||"");w.classList.toggle("full",full);var c=w.querySelectorAll("svg circle")[1];if(c)c.setAttribute("stroke",full?"#2fb26a":"var(--ink)")})}

@@ -45,9 +45,35 @@ window.doneQuestions25=function(k){var i=resInfo(k);if(i&&i.n>0&&!S.sorular.some
 function lockSync(){var a=$("auth");document.body.classList.toggle("lockd",!!a&&!a.classList.contains("hide"))}
 if($("auth")){new MutationObserver(lockSync).observe($("auth"),{attributes:true,attributeFilter:["class","style"]});lockSync()}
 
-/* sayaç 2 saati geçince tüm cihazlara bildirim */
-setInterval(function(){try{if(!(window.T2&&T2.run))return;var lv=Math.floor(tmNow()/7200);if(lv<1)return;var key=String(T2.st||T2.t0||"x")+":"+lv;if(lsGet("yks-t2h")===key)return;lsSet("yks-t2h",key);
- fetch(vbase()+"/api/poke",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json","x-token":getToken()},body:JSON.stringify({to:"self",kind:"timer",msg:"Sayaç "+(lv*2)+" saat oldu. Küçük bir mola ver, su iç."})}).catch(function(){})}catch(e){}},6000);
+/* Check immediately on resume and at each two hour mark. */
+let sending32=false,retry32=0;
+async function remind32(){
+ if(sending32||!window.T2?.run||!getToken()||!navigator.onLine||Date.now()<retry32||window.preview24)return;
+ const n=Math.floor(tmNow()/7200);
+ if(n<1)return;
+ const who=window.ME||"",key=String(T2.st||T2.t0)+":"+n;
+ const slot="yks-t2h-"+who;
+ if(lsGet(slot)===key||lsGet("yks-t2h")===key)return;
+ sending32=true;
+ const attempt=async()=>{
+  if(lsGet(slot)===key)return;
+  const stop=new AbortController(),wait=setTimeout(()=>stop.abort(),20000);
+  try{
+   const response=await fetch(vbase()+"/api/poke",{method:"POST",keepalive:true,signal:stop.signal,headers:{"Content-Type":"application/json","x-token":getToken()},body:JSON.stringify({to:"self",kind:"timer",msg:`Sayaç ${n*2} saat oldu. Küçük bir mola ver, su iç.`})});
+   if(response.ok&&(await response.json()).ok){lsSet(slot,key);retry32=0}
+   else retry32=Date.now()+120000;
+  }finally{clearTimeout(wait)}
+ };
+ try{
+  if(navigator.locks?.request)await navigator.locks.request("kasko-mola",attempt);
+  else await attempt()
+ }catch{retry32=Date.now()+60000}finally{sending32=false}
+}
+setInterval(remind32,6000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)remind32()});
+window.addEventListener("pageshow",remind32);
+window.addEventListener("online",()=>{retry32=0;remind32()});
+
 
 /* özet: günlük süre + soru, ödev yoksa gizle, ekran süresi */
 function dayName(d){return new Date(d+"T12:00:00").toLocaleDateString("tr-TR",{weekday:"short",day:"numeric",month:"short"})}
@@ -150,8 +176,5 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-act
  else if(k==="scX"&&SCR){SCR.apps.splice(+a[1],1);scDraw()}else if(k==="scAdd"&&SCR){SCR.apps.push({ad:"",dk:0});scDraw()}
  else if(k==="scSave")scSave();else if(k==="scDel"){delete S.ekran[a[1]];save();mScreen()}});
 document.addEventListener("input",function(e){var t=e.target;if(!SCR||!t.getAttribute)return;var i=t.getAttribute("data-sa"),m=t.getAttribute("data-sm");if(i!=null)SCR.apps[+i].ad=t.value;else if(m!=null){SCR.apps[+m].dk=Number(t.value)||0;var h=$("scOut")&&$("scOut").querySelector("h3");if(h)h.textContent="Uygulamalar · toplam "+fmtMin(sum(SCR.apps,function(x){return Number(x.dk)||0}))}});
-/* ek6 değişirse yeni sürüm uyarısı */
-var E6=null;function chk6(){if(document.hidden||$("newver"))return;fetch("ek6.js?v="+Date.now(),{method:"HEAD",cache:"no-store"}).then(function(r){var s=r.headers.get("etag")||r.headers.get("last-modified")||r.headers.get("content-length")||"";if(!s)return;if(E6===null){E6=s;return}if(s!==E6&&!$("newver")){E6=s;var d=document.createElement("div");d.id="newver";d.innerHTML='<div><b>Yeni sürüm hazır</b><small>Hazır olduğunda siteyi yenileyebilirsin.</small></div><button data-nv="go">Siteyi yenile</button><button class="x" data-nv="x" aria-label="Kapat">×</button>';document.body.appendChild(d)}}).catch(function(){})}
-setTimeout(chk6,9000);setInterval(chk6,60000);
 try{renderHome()}catch(e){}
 })()}catch(err){console.warn("ek6.js",err)}
