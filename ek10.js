@@ -481,17 +481,13 @@ function home(){
   if(!Q(".e24-water",el))Q(".ringt",el).insertAdjacentHTML("beforebegin",`<div class="e24-water"><i style="height:${num}%"></i></div>`)
  });
 }
-let navJob=0;
 function nav(){
- if(navJob)return;
- navJob=requestAnimationFrame(()=>{
-  navJob=0;
-  const bar=$("nav2"),active=Q("button.on",bar);
-  if(!active||!active.offsetWidth){bar.classList.remove("e24-nav");return}
-  const rect=[active.offsetLeft,active.offsetTop,active.offsetWidth,active.offsetHeight];
-  ["--x24","--y24","--w24","--h24"].forEach((p,i)=>{const value=rect[i]+"px";if(bar.style.getPropertyValue(p)!==value)bar.style.setProperty(p,value)});
-  if(!bar.classList.contains("e24-nav"))bar.classList.add("e24-nav")
- })
+ const bar=$("nav2"),active=Q("button.on",bar);
+ if(!active||!active.offsetWidth)return;
+ const b=bar.style;
+ b.setProperty("--x24",active.offsetLeft+"px");b.setProperty("--y24",active.offsetTop+"px");
+ b.setProperty("--w24",active.offsetWidth+"px");b.setProperty("--h24",active.offsetHeight+"px");
+ if(!bar.classList.contains("e24-nav"))bar.classList.add("e24-nav")
 }
 function frame(l){return `<div class="e24-frame">${Array.from({length:4},(_,i)=>`<div style="--i:${i}">${Study.frame(ME||"K",S.cfg.av||{},80,l)}</div>`).join("")}</div>`}
 let scrub;
@@ -1039,30 +1035,12 @@ window.Analysis25={facts,packet};
  }).observe(mdl,{childList:true});
 })();
 
-
 ;(()=>{
-
  if(window.kasko29)return;window.kasko29=true;
- const q=(s,el=document)=>el.querySelector(s), many=(s,el=document)=>Array.from(el.querySelectorAll(s));
+ const q=(s,el=document)=>el.querySelector(s),many=(s,el=document)=>Array.from(el.querySelectorAll(s));
  const style=document.createElement("style");
- style.textContent=`.state29{display:block;text-align:right;color:var(--mut);font-size:.66rem;line-height:1.4;margin:0 0 4px;white-space:nowrap}
- .state29 strong{font-weight:600;color:var(--ink)}
- .top2 .rowb{display:grid;grid-template-columns:auto auto;gap:5px 8px}
- .top2 .rowb html[data-look=kehribar] #sira button[data-act^="bv:"].on,html[data-look=kehribar] #sira button[data-act^="bp:"]:not(.ghost),html[data-look=kehribar] #sira button[data-act^="bc:"]:not(.ghost),html[data-look=kehribar] #prog2 .pg25-days button[aria-pressed="true"]{color:var(--plot)!important;background:#ffc0781a!important;box-shadow:inset 0 0 0 1px #ffc07838!important}
- html[data-look=kehribar] #sira button[data-act^="bv:"].on{color:#261b0f!important;background:var(--plot)!important}
- #nav2 .wo svg{flex:none}
- @media(min-width:760px) and (orientation:landscape){
- body #shell28 #nav2 [data-go=more]{display:none!important}
- #nav2 .sb-brand{cursor:pointer}
- #nav2 .sb-brand:after{content:"⚙";font-size:18px;margin-left:auto;color:var(--mut)}
- #nav2 .sb-brand img{width:28px!important;height:28px!important}
- #nav2 .sb-brand b{font-size:.93rem!important}
- body #shell28 #nav2 button{min-height:39px;padding-block:7px!important}
- #nav2 .wo span{font-size:.91rem}
- }
-
-`;
-document.head.append(style);
+ style.textContent="html[data-look=kehribar] #sira button[data-act^=\"bv:\"].on,html[data-look=kehribar] #sira button[data-act^=\"bp:\"]:not(.ghost),html[data-look=kehribar] #sira button[data-act^=\"bc:\"]:not(.ghost),html[data-look=kehribar] #prog2 .pg25-days button[aria-pressed=\"true\"]{color:var(--plot)!important;background:#ffc0781a!important;box-shadow:inset 0 0 0 1px #ffc07838!important}\n html[data-look=kehribar] #sira button[data-act^=\"bv:\"].on{color:#261b0f!important;background:var(--plot)!important}";
+ document.head.appendChild(style);
  const icons={
  week:"M4 20V4M4 20h16M8 16V9m5 7V5m5 11v-4",
  month:"M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18M8 14h.5m3.5 0h.5m3.5 0h.5M8 18h.5m3.5 0h.5",
@@ -1092,40 +1070,21 @@ document.head.append(style);
   for(const [sel,sym] of [['[data-go=analiz]','analysis'],['[data-act=annNewSide]','ann']]){
    const svg=q(sel+' svg',nav);if(svg)svg.outerHTML=icon(sym)
   }
-  const brand=q(".sb-brand",nav);
-  if(brand){
-   brand.setAttribute('role','button');brand.tabIndex=0;brand.title='Ayarlar ve yedek';brand.setAttribute('aria-label',brand.title);
-   brand.onclick=()=>{go('yedek');navSync('yedek')};
-   brand.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();brand.click()}}
-  }
  }
  side();
  const more0=window.mMore;
- window.mMore=function(...args){more0.apply(this,args);for(const [sym,label] of links){
-  const b=many('.v23-menu .mi').find(x=>q("span",x)?.textContent.trim()===label);
-  if(b&&q('svg',b))q('svg',b).outerHTML=icon(sym)
- }};
-const titleBlock=q('.top2 >div:first-child'),day=q('#today'),nav=q('#nav2');
- if(titleBlock&&day){
-  const rack=document.createElement('div');rack.className="rack32";day.before(rack);
-  rack.innerHTML=`<button type="button" id="short32" aria-label="Kısayolları aç" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h13M3 18h18"/></svg></button>`;
-  rack.append(day);
-  const open=rack.firstChild;
-  open.onclick=()=>{
-   if(q('#quickMenu32'))return;
-   const panel=document.createElement("dialog");panel.id="quickMenu32";panel.setAttribute("aria-label","Kısayollar");
-   panel.innerHTML='<header><strong>Kısayollar</strong><button aria-label="Kapat" type="button">×</button></header>';
-   document.body.append(panel);
-   function close(){if(panel.open&&panel.close)panel.close();panel.remove();open.focus({preventScroll:true})}
-   panel.oncancel=()=>panel.remove();
-   panel.querySelector('button').onclick=close;
-   panel.onclick=e=>{if(e.target===panel&&e.clientX>panel.getBoundingClientRect().right)close()};
-   for(const item of [...many("button[data-side29]",nav),q('[data-act=annNewSide]',nav)].filter(Boolean)){
-    const b=document.createElement("button");b.type="button";b.innerHTML=item.innerHTML;
-    b.onclick=()=>{close();item.click()};panel.append(b)
-   }
-   if(panel.showModal)panel.showModal();else panel.setAttribute("open","");
+ window.mMore=function(...args){
+  more0.apply(this,args);
+  const grid=q('.v23-menu');if(!grid)return;
+  const keys=['[data-vgo="week"]','[data-x24="month"]','[data-k="cal"]','[data-k="hata"]','[data-x24="doubt"]'];
+  links.forEach(([sym],i)=>{
+   const b=q(keys[i],grid);if(!b)return;
+   if(WIDE.matches)b.remove();
+   else if(q("svg",b))q("svg",b).outerHTML=icon(sym)
+  });
+  if(WIDE.matches){
+   q('[data-m="annNew"]',grid)?.remove();
+   many(".mi",grid).forEach((b,i)=>b.style.setProperty("--i",i))
   }
- }
-
+ };
 })();

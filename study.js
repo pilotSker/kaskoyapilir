@@ -207,15 +207,22 @@ let trendSkip=0;
       const r=el.getBoundingClientRect(),t=(x-r.left)*100/(r.width||1);
       return dots(el).reduce((a,b)=>Math.abs(parseFloat(b.style.left)-t)<Math.abs(parseFloat(a.style.left)-t)?b:a);
     }
-    let state,wait,linger,blockClick;
+    let state,wait,blockClick,pinned;
+    function lockDrag(e){
+      if(state?.held&&e.touches.length===1&&e.cancelable)e.preventDefault()
+    }
+    function release(){
+      state?.el.removeEventListener("touchmove",lockDrag);
+      state=null;clearTimeout(wait);
+    }
     function clear(){
-      clearTimeout(wait);clearTimeout(linger);
+      clearTimeout(wait);pinned=null;
       document.querySelectorAll('.net31,.net31-mark').forEach(n=>n.remove());
       document.querySelectorAll('.ky-point[data-hold]').forEach(n=>n.removeAttribute("data-hold"));
     }
     function show(el,dot){
       if(!el.isConnected)return;
-      clear();
+      clear();pinned=el;
       const p=dot.dataset,idx=Number(p.index),count=dots(el).length;
       const x=parseFloat(dot.style.left),y=parseFloat(dot.style.top),m=Number(p.angle),dx=Math.min(10,18/(Math.abs(m)||1));
       const from=+el.dataset.curve,until=from+idx;
@@ -232,15 +239,17 @@ let trendSkip=0;
       el.querySelector("svg").append(line);dot.setAttribute("data-hold","");el.append(box);
       if(box.getBoundingClientRect().top<8){box.style.bottom="auto";box.style.top="0"}
     }
-    function cancel(){state=null;clear()}
+    function cancel(){release();clear()}
+    function interrupt(){if(state?.held){release();return}if(state)cancel()}
     function begin(e){
       if(state){cancel();return}
-      if(linger)clear();
+      if(pinned&&chartOf(e.target))clear();
       const el=chartOf(e.target),pos=e.touches?.[0]||e;
       if(!el||e.button>0||e.isPrimary===false||e.touches?.length>1)return;
       // Own the chart gesture before the older drag-only handler runs.
       e.stopPropagation();blockClick=null;
       const s=state={el,dot:nearest(el,pos.clientX),x:pos.clientX,y:pos.clientY,id:e.pointerId,drag:false,held:false};
+      el.addEventListener("touchmove",lockDrag,{passive:false});
       if(s.id!=null)try{el.setPointerCapture(s.id)}catch{}
       wait=setTimeout(()=>{if(state===s&&el.isConnected){s.held=true;show(el,s.dot)}},430);
     }
@@ -248,7 +257,7 @@ let trendSkip=0;
       const s=state;if(!s||s.id!==e.pointerId)return;
       const pos=e.touches?.[0]||e,dx=Math.abs(s.x-pos.clientX),dy=Math.abs(s.y-pos.clientY);
       if(!s.drag&&dx<10&&dy<10)return;
-      if(!s.drag&&dy>dx){cancel();return}
+      if(!s.held&&!s.drag&&dy>dx){cancel();return}
       clearTimeout(wait);s.drag=true;
       const dot=nearest(s.el,pos.clientX);
       if(s.held){if(s.dot!==dot)show(s.el,dot)}
@@ -257,21 +266,22 @@ let trendSkip=0;
     }
     function end(e){
       const s=state;if(!s||s.id!==e.pointerId)return;
-      clearTimeout(wait);state=null;
+      release();
       if(!s.drag&&!s.held&&s.el.isConnected)s.dot.click();
       blockClick={el:s.el,until:Date.now()+650};
-      if(s.held)linger=setTimeout(clear,2000);
+
     }
     for(const name of ['selectstart','contextmenu','dragstart'])document.addEventListener(name,e=>{
       if(chartOf(e.target))e.preventDefault()
     },true);
     document.addEventListener('click',e=>{
+      if(pinned&&chartOf(e.target)!==pinned)clear();
       if(blockClick&&blockClick.el===chartOf(e.target)&&e.detail&&Date.now()<blockClick.until){
         e.stopImmediatePropagation();e.preventDefault()
       }
     },true);
     const pointer="PointerEvent" in window;
-    for(const [name,fn] of [[pointer?'pointerdown':'touchstart',begin],[pointer?'pointermove':'touchmove',move],[pointer?'pointerup':'touchend',end],[pointer?'pointercancel':'touchcancel',cancel]]){
+    for(const [name,fn] of [[pointer?'pointerdown':'touchstart',begin],[pointer?'pointermove':'touchmove',move],[pointer?'pointerup':'touchend',end],[pointer?'pointercancel':'touchcancel',interrupt]]){
       document.addEventListener(name,fn,{capture:true,passive:true});
     }
     if(!pointer){
@@ -281,7 +291,7 @@ let trendSkip=0;
     document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel()});
     document.addEventListener("keydown",e=>{
       if(e.key==="Escape")cancel();
-      if(e.target.matches?.(".ky-point")&&e.key===" "&&!e.repeat){e.preventDefault();show(chartOf(e.target),e.target);linger=setTimeout(clear,3500)}
+      if(e.target.matches?.(".ky-point")&&e.key===" "&&!e.repeat){e.preventDefault();show(chartOf(e.target),e.target)}
     });
   }
 
