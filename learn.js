@@ -30,18 +30,7 @@ const Learn=(()=>{
     $("lp-c0").onchange=$("lp-c1").onchange=update;
     update();
   }
-  function contrast(a,b){
-    const row=(title,x,y)=>`<div><span>${esc(title)}</span><span>${x==null?"—":number(x)}</span><span>${y==null?"—":number(y)}</span><b>${x==null||y==null?"—":signed(y-x)}</b></div>`;
-    const get=(e,k)=>e.sc[k]?net(e.sc[k].d,e.sc[k].y):null;
-    const subjects=[...new Set([...Object.keys(a.sc),...Object.keys(b.sc)])];
-    const delta=totNet(b)-totNet(a);
-    return `<div class="lp-total"><span>Net değişimi</span><strong>${signed(delta)}</strong></div>
-      <div class="lp-table"><div><b>Ders</b><b>İlk</b><b>İkinci</b><b>Fark</b></div>
-      ${subjects.map(k=>row(k,get(a,k),get(b,k))).join("")}
-      ${row("Toplam",totNet(a),totNet(b))}</div>
-      <small>Fark, ikinci denemenin netinden ilk denemenin neti çıkarılarak hesaplanır.</small>`;
-  }
-
+  function contrast(a,b){return Extras24.compare(a,b)}
   // Süre tutanlar ve elle süre girenler aynı günlük toplamı paylaşır.
   function insights(range){
     const inside=d=>d>=range.from&&d<=range.to&&d<=T;
@@ -85,7 +74,7 @@ const Learn=(()=>{
     return `<section class="lp-insights"><h3>Çalışma düzenin</h3>
       <div class="lp-stats">${parts.join("")}</div>${grid}
       ${indicators.length?`<details><summary>Çalışma süresi ve net değişimi</summary>${indicators.join("")}
-      <small>İlk ve son deneme arasındaki net farkı, o aralıktaki toplam çalışma saatine bölünür. Son deneme günü dahil edilmez. Bu oran bir tahmin veya neden-sonuç ölçüsü değildir.</small></details>`:""}</section>`;
+      <small>İlk ve son deneme arasındaki net farkı, o aralıktaki toplam çalışma saatine bölünür. Son deneme günü hesaba katılmaz. Bu oran bir tahmin veya neden-sonuç ölçüsü değildir.</small></details>`:""}</section>`;
   }
   function calendar(date,totals){
     const y=date.getFullYear(),m=date.getMonth(),first=new Date(y,m,1,12),last=new Date(y,m+1,0,12);
@@ -263,7 +252,7 @@ const Learn=(()=>{
     const items=S.tasks.filter(t=>!t.done&&t.due<=date);
     if(!items.length)return toast("Bekleyen ödev yok.");
     pendingMove={date,owner:ME,spread,items,plan:[]};
-    openModal(`${head("Ödevleri ertele")}
+    openModal(`${head("Telafi programı")}
       <p class="lp-note">${stamp(date)} ve öncesinden kalan ödevleri seç. Rutinlerin tarihleri değişmez.</p>
       ${switches(["Yarına taşı","7 güne dağıt"],Number(spread),"strategy")}
       <div id="lp-shift">${items.map((t,i)=>`<label><input type="checkbox" data-position="${i}" checked>
@@ -295,13 +284,13 @@ const Learn=(()=>{
     }
     rows.forEach((t,i)=>{t.due=bundle.plan[i][to]});
     lastMove=undo?null:bundle;
-    pendingMove=null;save();closeModal();rr();toast(undo?"Erteleme geri alındı":"Ödevler taşındı");
+    pendingMove=null;save();closeModal();rr();toast(undo?"Erteleme geri alındı":"Telafi programı uygulandı");
   }
   function postpone(d){
     const due=d<=T&&S.tasks.some(t=>!t.done&&t.due<=d);
     const canUndo=lastMove&&lastMove.owner===ME;
     if(!due&&!canUndo)return "";
-    return `<div class="lp-later">${due?act("move",ic("cal2",15)+" Ödevleri ertele",`data-date="${d}"`):""}
+    return `<div class="lp-later">${due?act("move",ic("cal2",15)+" Telafi programı",`data-date="${d}"`):""}
       ${canUndo?act("undo","Geri al"):""}</div>`;
   }
   const getTaskKey=input=>input.hasAttribute("data-c")?"t"+input.dataset.c:input.dataset.rk;
@@ -330,7 +319,7 @@ const Learn=(()=>{
     document.querySelectorAll(".wkcard .ky-day-list .task input").forEach(el=>{
       const row=el.closest(".task"),old=prior.get(getTaskKey(el));
       const delta=old&&old.y-row.getBoundingClientRect().top;
-      if(delta&&Math.abs(delta)<1500)row.animate([{transform:`translateY(${delta}px)`},{transform:"none"}],{duration:360,delay:230,fill:"backwards",easing:"cubic-bezier(.2,.7,.2,1)"});
+      if(delta&&Math.abs(delta)<1500&&row.animate)row.animate([{transform:`translateY(${delta}px)`},{transform:"none"}],{duration:360,delay:390,fill:"backwards",easing:"cubic-bezier(.2,.7,.2,1)"});
     });
   }
 
@@ -426,7 +415,7 @@ const Learn=(()=>{
     renderOzet=function(){
       summary();
       const grid=$("ozOut").querySelector(".grid.stats");
-      if(grid)grid.insertAdjacentHTML("afterend",insights(prange(OZ.p)));
+      if(grid)grid.insertAdjacentHTML("afterend",insights(prange(OZ.p))+Extras24.heat(prange(OZ.p)));
     };
     const load=loadBoard;
     loadBoard=function(){
@@ -488,6 +477,6 @@ const Learn=(()=>{
       }
     });
   }
-  return {init,decoration,postpone,seasonStart,seasonHtml,insights,planMoves,seconds,settle,contrast,period,rankMonth};
+  return {init,compare,moveSetup,decoration,postpone,seasonStart,seasonHtml,insights,planMoves,seconds,settle,contrast,period,rankMonth};
 
 })();

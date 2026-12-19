@@ -49,7 +49,7 @@ ozAi=function(){if(!sample){alert("Yapay zekâ bu sürümde kullanılamıyor.");
 
 /* sürpriz (jest) */
 var JEST=null;
-function jestLoad(){if(!getToken())return;var ts=lsGet("yks-jest-ts")||"";api("jest_get",{ts:ts}).then(function(r){if(!r||!r.ok)return;if(r.same){try{JEST=JSON.parse(lsGet("yks-jest"))}catch(e){}}else{JEST=r.jest;try{lsSet("yks-jest",JSON.stringify(r.jest||null));lsSet("yks-jest-ts",r.jest?String(r.jest.ts):"")}catch(e){}}renderHome()}).catch(function(){})}
+function jestLoad(){if(!getToken())return;var old27=JSON.stringify(JEST||null);var ts=lsGet("yks-jest-ts")||"";api("jest_get",{ts:ts}).then(function(r){if(!r||!r.ok)return;if(r.same){try{JEST=JSON.parse(lsGet("yks-jest"))}catch(e){}}else{JEST=r.jest;try{lsSet("yks-jest",JSON.stringify(r.jest||null));lsSet("yks-jest-ts",r.jest?String(r.jest.ts):"")}catch(e){}}if(old27!==JSON.stringify(JEST||null))UI28.quiet(renderHome)}).catch(function(){})}
 var _rh7=renderHome;renderHome=function(){_rh7();try{var h=$("home2");[].forEach.call(h.querySelectorAll(".jestcard"),function(n){n.remove()});if(JEST&&JEST.full){var d=document.createElement("div");d.className="card jestcard wide";d.setAttribute("data-act","jestOpen");d.innerHTML='<span class="jh">❤️</span><div><b>Sana bir şey var</b><small>Dokun</small></div>';h.insertBefore(d,h.firstChild)}}catch(e){}};
 function wait(ms){return new Promise(function(r){setTimeout(r,RM?0:ms)})}
 function typeTo(el,text,ms){return new Promise(function(res){if(RM){el.textContent=text;res();return}el.classList.add("jcur");var i=0;(function t(){el.textContent=text.slice(0,++i);if(i<text.length)setTimeout(t,ms);else{el.classList.remove("jcur");res()}})()})}

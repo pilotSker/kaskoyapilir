@@ -40,16 +40,67 @@ mMore=function(){var w=WQ.matches,mi=function(a,i,t){return'<button class="mi" '
 $("mdl").addEventListener("click",function(e){var b=e.target.closest('[data-m="ek"]');if(!b)return;var k=b.getAttribute("data-k");closeModal();if(k==="cal"){CALSEL=null;mCal(0)}else mHata()});
 
 /* takvim */
-var CALOFF=0,CALSEL=null,MN=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-function mCal(off){CALOFF=off;var b=new Date();b.setDate(1);b.setMonth(b.getMonth()+off);var y=b.getFullYear(),m=b.getMonth(),lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),dm=dayMap(),gm=S.cfg.goalMin||120,gq=S.cfg.goalQ||50,c="",tot=0,days=0,bestD="",bestM=0;
- ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"].forEach(function(n){c+='<b>'+n+'</b>'});
- for(var i=0;i<lead;i++)c+='<span></span>';
- for(var d=1;d<=dim;d++){var ds=y+"-"+pad(m+1)+"-"+pad(d),x=dm[ds]||{m:0,q:0},r=x.m/gm,lv=(x.m<=0&&!x.q)?0:r>=1?4:r>=.66?3:r>=.33?2:1;if(x.m>0||x.q>0){days++;tot+=x.m;if(x.m>bestM){bestM=x.m;bestD=ds}}
-  c+='<div class="cd l'+lv+(x.q>=gq?" q":"")+(ds===T?" today":"")+(ds===CALSEL?" sel":"")+'" data-act="ekDay:'+ds+'">'+d+'</div>'}
- openModal('<h2>Takvim</h2><div class="row" style="justify-content:space-between;align-items:center;margin:0 0 8px"><button class="ghost sm" data-act="ekCalP">‹</button><b>'+MN[m]+' '+y+'</b><button class="ghost sm" data-act="ekCalN">›</button></div><div class="cal">'+c+'</div><div class="cleg"><span>Az</span><i class="cd l1"></i><i class="cd l2"></i><i class="cd l3"></i><i class="cd l4"></i><span>Çok</span><i class="dot"></i><span>soru hedefi</span></div><div class="empty" style="padding:8px 0 0">'+days+' gün çalıştın · '+fmtMin(tot)+(bestD?' · en iyi gün '+fd(bestD)+' ('+fmtMin(bestM)+')':"")+'</div><div id="calD" class="card" style="margin:8px 0">Bir güne dokun</div><div class="row"><button class="ghost" data-m="close">Kapat</button></div>');
- if(CALSEL)calDetail()}
-function pickDay(ds){CALSEL=ds;[].forEach.call(document.querySelectorAll(".cd.sel"),function(e){e.classList.remove("sel")});var t=document.querySelector('.cd[data-act="ekDay:'+ds+'"]');if(t)t.classList.add("sel");calDetail()}
-function calDetail(){var x=dayMap()[CALSEL]||{m:0,q:0},tk=S.tasks.filter(function(t){return t.due===CALSEL}),td=tk.filter(function(t){return t.done}).length,dn=S.denemeler.filter(function(e){return e.date===CALSEL}).length,el=$("calD");if(el)el.innerHTML='<b>'+fd(CALSEL)+'</b><br>'+fmtMin(x.m)+' çalışma · '+x.q+' soru'+(tk.length?' · ödev '+td+'/'+tk.length:'')+(dn?' · '+dn+' deneme':'')}
+
+let CALOFF=0,CALSEL=null,calMode='time',calIndex;
+const calDate=d=>new Date(d+'T12:00:00');
+function mCal(off){
+ CALOFF=off;
+ const b=calDate(T);b.setDate(1);b.setMonth(b.getMonth()+off);
+ const y=b.getFullYear(),m=b.getMonth(),first=iso(b),lead=(b.getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
+ const date=n=>first.slice(0,8)+pad(n),gm=S.cfg.goalMin||120,gq=S.cfg.goalQ||50;
+ if(!CALSEL||CALSEL.slice(0,7)!==first.slice(0,7))CALSEL=off?first:T;
+ calIndex={};
+ const dm=dayMap(),tot={min:0,q:0,done:0,tasks:0,days:0,exam:0},peak={v:0,d:''};
+ for(let n=1;n<=dim;n++){
+  const d=date(n);calIndex[d]={m:dm[d]?.m||0,q:dm[d]?.q||0,tasks:[],exams:[],subs:new Map(),done:0}
+ }
+ for(const l of S.logs){const x=calIndex[l.date];if(!x)continue;const label=l.subj||GENEL;x.subs.set(label,(x.subs.get(label)||0)+l.sec/60)}
+ for(const t of S.tasks){const x=calIndex[t.due];if(x){x.tasks.push(t);if(t.done)x.done++}}
+ for(const v of S.denemeler){const x=calIndex[v.date];if(x)x.exams.push(v)}
+ const modes=[['time','Süre'],['q','Soru'],['task','Ödev']];
+ const modeName=modes.find(([k])=>k===calMode)[1];
+ let grid=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(n=>`<small>${n}</small>`).join('')+'<span></span>'.repeat(lead);
+ for(let n=1;n<=dim;n++){
+  const ds=date(n),x=calIndex[ds],r=calMode==='time'?x.m/gm:calMode==='q'?x.q/gq:x.done/(x.tasks.length||1),v=calMode==='time'?x.m:calMode==='q'?x.q:x.done;
+  if(x.m>0||x.q)tot.days++;
+  tot.min+=x.m;tot.q+=x.q;tot.tasks+=x.tasks.length;tot.done+=x.done;tot.exam+=x.exams.length;
+  if(v>peak.v){peak.v=v;peak.d=ds}
+  const grade=r>=1?4:r>=.66?3:r>=.33?2:r>0?1:0;
+  grid+=`<button data-act="ekDay:${ds}" aria-label="${ds}, ${fmtMin(x.m)}, ${x.q} soru, ${x.tasks.length} ödev" class="k20-date g${grade}${ds===T?' now':''}" aria-pressed="${ds===CALSEL}">${n}<i>${x.exams.length?'<em class="exam"></em>':''}${x.q>=gq?'<em class="goal"></em>':''}${x.tasks.length>x.done?'<em class="pending"></em>':''}</i></button>`
+ }
+ const peakVal=calMode==='time'?fmtMin(peak.v):peak.v+' '+modeName.toLocaleLowerCase('tr-TR');
+ const header=b.toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+ openModal(`<div class="k20-cal">
+ <div class="k20-head"><h2>Takvim</h2><button class="ghost sm" data-act="ekCal">Bugün</button><button class="ghost sm" data-m="close">Kapat</button></div>
+ <div class="k20-calnav"><button class="ghost" aria-label="Önceki ay" data-act="ekCalP">‹</button><b>${header}</b><button class="ghost" aria-label="Sonraki ay" data-act="ekCalN">›</button></div>
+ <div class="k20-month">${[['Çalışma',fmtMin(tot.min)],['Soru',tot.q.toLocaleString('tr-TR')],['Ödev',tot.done+'/'+tot.tasks],['Deneme',tot.exam]].map(([k,v])=>`<span><small>${k}</small><b>${v}</b></span>`).join('')}</div>
+ <div class="k20-switch">${modes.map(([key,name])=>`<button data-cal="${key}" aria-pressed="${key===calMode}">${name}</button>`).join('')}</div>
+ <div class="k20-days">${grid}</div>
+ <div class="k20-key"><span>Az</span>${[1,2,3,4].map(k=>`<i class="g${k}"></i>`).join('')}<span>Çok</span><em class="exam"></em>Deneme<em class="goal"></em>Soru hedefi<em class="pending"></em>Ödev</div>
+ <div class="k20-caption">${tot.days} aktif gün${peak.d?' · En iyi gün '+fd(peak.d)+' · '+peakVal:''}</div>
+ <div id="calD"></div></div>`);
+ calDetail()
+}
+function pickDay(ds){
+ if(!calIndex[ds])return;
+ const active=document.querySelector('.k20-date[aria-pressed="true"]');if(active)active.setAttribute('aria-pressed','false');
+ CALSEL=ds;document.querySelector('.k20-date[data-act="ekDay:'+ds+'"]').setAttribute('aria-pressed','true');calDetail()
+}
+function calDetail(){
+ const x=calIndex[CALSEL],node=$('calD');if(!node||!x)return;
+ const heading=calDate(CALSEL).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
+ node.innerHTML=`<div class="k20-head"><b>${heading}</b><button data-cal="add" class="sm">+ Ödev</button></div>
+ <small>${fmtMin(x.m)} çalışma · ${x.q} soru · ${x.done}/${x.tasks.length} ödev</small>
+ ${Array.from(x.subs,([s,m])=>`<div class="k20-detail"><span>${esc(s)}</span><b>${fmtMin(m)}</b></div>`).join('')}
+ ${x.exams.map(d=>`<div class="k20-detail"><span>${esc(d.name)} · ${esc(d.type)}</span><b>${totNet(d)} net</b></div>`).join('')}
+ ${x.tasks.map(t=>`<div class="k20-detail"><span>${t.done?'✓':'○'} ${esc(t.title)}</span><small>${esc(t.subj||'')}</small></div>`).join('')}`
+}
+$('mdl').addEventListener('click',e=>{
+ const k=e.target.closest('[data-cal]')?.dataset.cal;if(!k)return;
+ if(k==='add'){mAdd(CALSEL);return}
+ if(['time','q','task'].includes(k)){calMode=k;mCal(CALOFF)}
+})
+
 
 /* hata defteri ve tekrar hatırlatması */
 var HI=[1,3,7,14,30],HF="due";

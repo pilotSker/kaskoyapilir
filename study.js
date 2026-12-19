@@ -1,12 +1,6 @@
 const Study = (() => {
   let reviewDraft=[],trendType="";
 
-  function recent(){
-    const exams=S.denemeler.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
-    const type=exams.some(e=>e.type===trendType)?trendType:exams[0]?.type;
-    return exams.filter(item=>item.type===type).slice(0,7);
-  }
-
   function topics(exams){
     const groups=new Map();
     for(const exam of exams){
@@ -67,7 +61,7 @@ const landscape=matchMedia("(orientation:landscape)");
   const dateOf=d=>new Date(d+"T12:00:00");
   const dayName=d=>GUN[dateOf(d).getDay()];
   const shortDate=d=>dateOf(d).toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
-  let chosen=null;
+  let chosen=null;const today27=()=>iso(new Date());
 
   function weekOf(d){
     const first=plus(d,-((dateOf(d).getDay()-(S.cfg.ws??1)+7)%7));
@@ -90,30 +84,30 @@ const landscape=matchMedia("(orientation:landscape)");
   }
 
   function dayTab({d,count,done,manual,time}){
-    const today=d===T;
+    const today=d===today27();
     const activity=count||manual||time;
     const mark=count&&count===done?"finished":activity?"active":"";
-    return `<button class="ky-day ${mark}" data-study="day" data-date="${d}" aria-pressed="${d===(chosen||T)}"
+    return `<button class="ky-day ${mark}" data-study="day" data-date="${d}" aria-pressed="${d===(chosen||today27())}"
       ${today?'aria-current="date"':""} aria-label="${shortDate(d)} ${dayName(d)}${today?", bugün":""}, ${done}/${count} tamamlandı">
       <span>${abbrev[dateOf(d).getDay()]}</span><strong>${dateOf(d).getDate()}</strong><i></i></button>`;
   }
 
   function dayRows({d,tasks,routines,count,done,manual,time}){
-    const selected=d===(chosen||T);
-    const heading=dayName(d)+" · "+shortDate(d)+(d===T?" · Bugün":"");
+    const selected=d===(chosen||today27());
+    const heading=dayName(d)+" · "+shortDate(d)+(d===today27()?" · Bugün":"");
     return `<section class="ky-day-list${selected?" selected":""}" id="tasks-${d}">
       <div class="ky-day-heading"><div>${heading}${time}</div>
         ${count?`<small>${done}/${count}</small>`:""}
         ${landscape.matches?`<button class="ghost" aria-label="${shortDate(d)} için ödev ekle" data-act="pdd:${d}">${ic("plus",15)}</button>`:""}</div>
       ${tasks.filter(t=>!t.done).map(trow2).join("")}${routines.filter(r=>!S.rdone[r.id+"|"+d]).map(r=>rrow(r,d)).join("")}
       ${tasks.filter(t=>t.done).map(trow2).join("")}${routines.filter(r=>S.rdone[r.id+"|"+d]).map(r=>rrow(r,d)).join("")}${manual}
-      ${count||manual?"":'<div class="ky-no-task">Bu gün için ödev yok.</div>'}</section>`;
+      ${count||manual?"":'<div class="ky-no-task">Seçtiğin gün için ödev yok.</div>'}</section>`;
   }
 
   function weekCard(){
-    const sel=chosen||T;
+    const sel=chosen||today27();
     const week=weekOf(sel);
-    const days=week.map(dayInfo);
+    const days=[sel,...week.filter(d=>d!==sel)].map(dayInfo);
     const prev=S.tasks.filter(t=>!t.done&&t.due<week[0]&&t.due<T);
     const pending=week.includes(T)&&prev.length?`<details class="ky-pending">
       <summary>Önceki haftalardan kalanlar (${prev.length})</summary>
@@ -121,7 +115,7 @@ const landscape=matchMedia("(orientation:landscape)");
         <button class="ghost sm" data-act="lext:${t.id}">Tarihi değiştir</button></div>`+trow2(t)).join("")}</details>`:"";
     const arrow=(back,label)=>`<button data-study="${back?"prev":"next"}" class="ghost ky-arrow" aria-label="${label} hafta">${ic("chev",17)}</button>`;
     return `<div class="card wkcard">
-      <div class="ky-cal-header"><b>Ödevlerim</b><button class="ghost sm" data-study="today" ${sel===T?"disabled":""}>Bugün</button></div>
+      <div class="ky-cal-header"><b>Ödevlerim</b><button class="ghost sm" data-study="today" ${sel===today27()?"disabled":""}>Bugün</button></div>
       <div class="ky-switch">${arrow(true,"Önceki")}<strong aria-live="polite">${weekTitle(week)}</strong>${arrow(false,"Sonraki")}</div>
       <div class="ky-days">${days.map(dayTab).join("")}</div>
       <div class="ky-day-actions"><button class="ghost sm" data-act="sg:${sel}">Soru gir</button>
@@ -134,7 +128,7 @@ const landscape=matchMedia("(orientation:landscape)");
 
   // Haftayı değiştirirken sayacı ve diğer kartları yeniden kurma.
   function selectDay(date,action){
-    chosen=date===T?null:date;
+    chosen=date===today27()?null:date;window.P25?.select(date);
     const card=document.querySelector("#home2 .wkcard");
     if(!card)return;
     card.outerHTML=weekCard();
@@ -145,66 +139,88 @@ const landscape=matchMedia("(orientation:landscape)");
 
 
   const netText=n=>r2(n).toLocaleString("tr-TR",{maximumFractionDigits:2});
+let trendSkip=0;
+  function selectTrend(type){
+    trendType=type;
+    trendSkip=0;
+  }
+  function trendData(){
+    const all=S.denemeler.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+    const type=trendType||all[0]?.type||"TYT";
+    const records=all.filter(e=>e.type===type);
+    const end=Math.max(0,records.length-7);
+    trendSkip=Math.min(end,Math.max(0,trendSkip));
+    const choices=[...new Set(["TYT",...all.map(e=>e.type).filter(t=>t.startsWith("AYT")), ...Object.keys(S.hedef||{}).filter(t=>t.startsWith("AYT")&&S.hedef[t]>0), ...all.map(e=>e.type),type])];
+    if(!choices.some(t=>t.startsWith("AYT")))choices.splice(1,0,"AYT Sayısal");
+    return {type,choices,records,end};
+  }
+  function recent(){
+    const {records}=trendData();
+    return records.slice(trendSkip,trendSkip+7);
+  }
+  function addFromTrend(){
+    const {type}=trendData();
+    go("deneme");navSync("deneme");
+    const field=$("dType");
+    const draft=dEditId||$("dName").value.trim()||kdList.length||Array.from($("dForm").querySelectorAll("input")).some(input=>input.value);
+    if(!draft&&EXAMS[type]&&field.value!==type){field.value=type;field.dispatchEvent(new Event("change",{bubbles:true}))}
+    field.closest(".card")?.scrollIntoView({block:"start"});
+    if(!draft)$("dName").focus({preventScroll:true});
+  }
   function trend(){
-    const exams=recent().reverse();
-    if(!exams.length)return "";
-    const type=exams[0].type;
+    const {type,choices,records,end}=trendData();
+    const exams=records.slice(trendSkip,trendSkip+7).reverse();
     const nets=exams.map(totNet);
-    const last=nets[nets.length-1];
-    const delta=r2(last-nets[nets.length-2]);
+    const n=nets.length, has=n>0, last=nets[n-1];
+    const delta=n>1?r2(last-nets[n-2]):0;
     const few=nets.slice(-3);
-    const avg=few.reduce((a,b)=>a+b,0)/few.length;
+    const avg=has?few.reduce((a,b)=>a+b,0)/few.length:null;
     const goal=Number(S.hedef?.[type])||0;
     const summary=value=>goal?(value>=goal?"Hedefe ulaştın":`Hedefe ${netText(goal-value)} net kaldı`):"";
-    const all=[...new Set(S.denemeler.map(e=>e.type))];
-    const choices=[...new Set([...all.filter(t=>t==="TYT"),...all.filter(t=>t.startsWith("AYT")),...all])];
-    const switcher=choices.length>1?`<div class="lp-tabs lp-chart-types">${choices.map(t=>`<button data-study="type" data-type="${esc(t)}" aria-pressed="${type===t}">${esc(t==="AYT Sayısal"?"AYT Say":t==="AYT Eşit Ağırlık"?"AYT EA":t)}</button>`).join("")}</div>`:"";
+    const switcher=`<div class="lp-tabs lp-chart-types">${choices.map(t=>`<button data-study="type" data-type="${esc(t)}" aria-pressed="${type===t}">${esc(t==="AYT Sayısal"?"AYT Say":t==="AYT Eşit Ağırlık"?"AYT EA":t)}</button>`).join("")}</div>`;
     const range=goal?[...nets,goal]:nets;
-    const lo=Math.min(...range),hi=Math.max(...range);
-    const height=n=>hi===lo?43:76-(n-lo)*62/(hi-lo);
-    const points=nets.map((n,i)=>({
-      x:nets.length===1?50:6+i*88/(nets.length-1),
-      y:height(n)
-    }));
-    let path="M"+points[0].x+" "+points[0].y;
+    const lo=has?Math.min(...range):0,hi=has?Math.max(...range):1;
+    const height=v=>!has?14:hi===lo?43:76-(v-lo)*62/(hi-lo);
+    const points=nets.map((v,i)=>({x:n===1?50:6+i*88/(n-1), y:height(v)}));
+    let path=has?`M${points[0].x} ${points[0].y}`:"";
     points.slice(1).forEach(({x,y},i)=>{
       const mid=(points[i].x+x)/2;
       path+=` C${mid} ${points[i].y} ${mid} ${y} ${x} ${y}`;
     });
-    const graph=`<div class="ky-chart">
+    return `<div class="card ky-trend">
+      <div class="ky-trend-head"><b>Deneme gelişimi</b><small>${esc(type)}</small>
+        ${n>1?`<span class="ky-delta">${delta>0?"+":""}${netText(delta)} net</span>`:""}</div>
+      ${switcher}
+      <div class="ky-metrics">
+        <div>${trendSkip?"Dönem sonu":"Son net"}<strong>${has?netText(last):"—"}</strong></div>
+        <div>Ort. net ${has?`<small>(son ${few.length})</small>`:""}<strong>${has?netText(avg):"—"}</strong></div>
+        <div>${goal?'<i class="lp-goal-mark"></i>':""}Hedef<strong>${goal?netText(goal):"—"}</strong></div>
+      </div>
+      <div class="ky-chart${has?"":" ky-chart-empty"}">
       <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" preserveAspectRatio="none">
         <defs><linearGradient id="kyNetLight" x1="0" y1="0" x2="0" y2="1">
-          <stop stop-color="currentColor" stop-opacity=".29"/>
+          <stop stop-color="currentColor" stop-opacity=".33"/>
           <stop offset=".65" stop-color="currentColor" stop-opacity=".09"/>
           <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
         </linearGradient></defs>
         <path class="ky-grid" d="M0 14H100M0 45H100M0 76H100"/>
         ${goal?`<path class="lp-goal-line" d="M0 ${height(goal)}H100"/>`:""}
-        <path d="${path} V100 H6 Z" fill="url(#kyNetLight)"/>
-        <path d="${path}" class="ky-glow"/>
-        <path d="${path}" class="ky-line"/>
+        ${n>1?`<path d="${path} V100 H6 Z" fill="url(#kyNetLight)"/>
+          <path d="${path}" class="ky-glow"/><path d="${path}" class="ky-line"/>`:n===1?`<path d="M50 ${points[0].y}V100" class="trend-stem"/>`:""}
       </svg>
       ${points.map(({x,y},i)=>{
         const title=`${shortDate(exams[i].date)} · ${netText(nets[i])} net`;
-        return `<button class="ky-point" style="left:${x}%;top:${y}%" data-study="net" data-index="${i}" data-summary="${summary(nets[i])}" aria-label="${title}" aria-pressed="${i===nets.length-1}"></button>
+        return `<button class="ky-point" style="left:${x}%;top:${y}%" data-study="net" data-index="${i}" data-summary="${summary(nets[i])}" aria-label="${title}" aria-pressed="${i===n-1}"></button>
           <span style="left:${x}%">${fd(exams[i].date)}</span>`;
-      }).join("")}</div>`;
-    return `<div class="card ky-trend">
-      <div class="ky-trend-head"><b>Deneme gelişimi</b><small>${esc(type)}</small>
-        ${nets.length>1?`<span class="ky-delta">${delta>0?"+":""}${netText(delta)} net</span>`:""}</div>
-      ${switcher}
-      <div class="ky-metrics">
-        <div>Son net<strong>${netText(last)}</strong></div>
-        <div>Ort. net <small>(son ${few.length})</small><strong>${netText(avg)}</strong></div>
-        <div>${goal?'<i class="lp-goal-mark"></i>':""}Hedef<strong>${goal?netText(goal):"—"}</strong></div>
+      }).join("")}
+      ${has?"":`<button class="trend-add" data-study="addExam">+ İlk denemeni ekle</button>`}
       </div>
-      ${nets.length>1?graph:'<div class="ky-no-task">Bir deneme daha eklediğinde gelişim grafiğin burada görünecek.</div>'}
-      <div class="ky-chart-caption"><span aria-live="polite">${shortDate(exams[exams.length-1].date)} · ${netText(last)} net</span>
+      ${end?`<div class="trend-browse"><button class="ghost sm" data-study="older" ${trendSkip===end?"disabled":""}>‹ Eski</button><small>${records.length-trendSkip-n+1}–${records.length-trendSkip} / ${records.length} deneme</small><button class="ghost sm" data-study="newer" ${trendSkip===0?"disabled":""}>Yeni ›</button></div>`:""}
+      ${has?`<div class="ky-chart-caption"><span aria-live="polite">${shortDate(exams[n-1].date)} · ${netText(last)} net</span>
         <span>${summary(last)}</span></div>
-      <button class="ky-loss-link" data-study="loss" data-index="${nets.length-1}">${ic("bars",16)}<span>Ders bazlı net kaybı</span>${ic("chev",15)}</button>
+      <button class="ky-loss-link" ${Object.keys(exams[n-1].sc||{}).length?"":"hidden"} data-study="loss" data-index="${n-1}">${ic("bars",16)}<span>Ders bazlı net kaybı</span>${ic("chev",15)}</button>`:`<div class="ky-chart-caption">Henüz ${esc(type)} sonucu yok. İlk netin burada görünecek.</div>`}
     </div>`;
   }
-
 
   function frame(user,av,size,previewLevel,champion=false){
     const level=previewLevel||(user===ME?lvOf(xpOf()).l:Number(av?.level));
@@ -272,7 +288,7 @@ const landscape=matchMedia("(orientation:landscape)");
   function freezeButton(st){
     const label=st.frozen.has(T)?"Serin korumada":st.canFreeze&&st.recover?"Dünkü seriyi kurtar":"Seriyi dondur";
     const note=st.next&&T<st.next?`Yeni hak · ${shortDate(st.next)}`:"1 hak";
-    return `<button class="ky-freeze-link" data-study="freeze">${snow}<span>${label}</span><small>${note}</small>${ic("chev",15)}</button>`;
+    return `<button class="ky-freeze-link ${st.frozen.has(T)?"active":""}" aria-label="${label} · ${note}" title="${label} · ${note}" data-study="freeze">${snow}</button>`;
   }
 
   function showFreeze(){
@@ -360,7 +376,7 @@ const landscape=matchMedia("(orientation:landscape)");
         ${mean?"<p>Her dersin ortalaması, o dersin bulunduğu denemelerden hesaplanır.</p>":""}</details>`;
   }
 
-  function lossCard(list,mean=false){
+  function lossCard(list,mean=false){if(!list.length||!Object.keys(list[list.length-1].sc||{}).length)return "";list=list.filter(e=>Object.keys(e.sc||{}).length);
     if(!list.length)return "";
     return `<section class="ky-loss ky-analysis">
       <div class="ky-sheet-head"><b>Ders bazlı net kaybı</b>
@@ -376,25 +392,27 @@ const landscape=matchMedia("(orientation:landscape)");
   }
 
   function init(){
-    const rotate=()=>{if(document.querySelector("#home2 .wkcard"))renderHome()};
-    if(landscape.addEventListener)landscape.addEventListener("change",rotate);
-    else landscape.addListener(rotate);
+    // WIDE handles both layout changes in one pass.
     document.addEventListener("click",event=>{
       const el=event.target.closest("[data-study]");
       if(!el)return;
       const action=el.dataset.study;
       switch(action){
-        case "prev":selectDay(plus(chosen||T,-7),action);break;
-        case "next":selectDay(plus(chosen||T,7),action);break;
-        case "today":selectDay(T,action);break;
+        case "prev":selectDay(plus(chosen||today27(),-7),action);break;
+        case "next":selectDay(plus(chosen||today27(),7),action);break;
+        case "today":selectDay(today27(),action);break;
         case "day":selectDay(el.dataset.date,action);break;
-        case "type":trendType=el.dataset.type;el.closest(".ky-trend").outerHTML=trend();break;
+        case "addExam":addFromTrend();break;
+        case "older":case "newer":case "type":
+          if(action==="type")selectTrend(el.dataset.type);
+          else trendSkip+=action==="older"?7:-7;
+          el.closest(".ky-trend").outerHTML=trend();break;
         case "net":{
           const card=el.closest(".ky-trend");
           for(const dot of card.querySelectorAll(".ky-point"))dot.setAttribute("aria-pressed",String(dot===el));
           card.querySelector(".ky-chart-caption span").textContent=el.getAttribute("aria-label");
           card.querySelector(".ky-chart-caption span:last-child").textContent=el.dataset.summary;
-          card.querySelector(".ky-loss-link").dataset.index=el.dataset.index;
+          card.querySelector(".ky-loss-link").dataset.index=el.dataset.index;card.querySelector(".ky-loss-link").hidden=!Object.keys(recent().reverse()[+el.dataset.index]?.sc||{}).length;
           break;
         }
         case "freeze":showFreeze();break;
@@ -409,6 +427,6 @@ const landscape=matchMedia("(orientation:landscape)");
     });
   }
 
-  return {init,streakInfo,freezeButton,subjectLoss,lossCard,reviewButton,weekCard,weekOf,dayName,trend,frame,badgePreview};
+  return {init,streakInfo,freezeButton,subjectLoss,lossCard,reviewButton,weekCard,weekOf,selectDay,dayName,trend,selectTrend,frame,badgePreview};
 
 })();

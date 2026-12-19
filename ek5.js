@@ -30,7 +30,7 @@ function achBanner(names){var n=0;(function go(){if(busy()&&n++<40)return setTim
  var l=achList(),parts=String(names).split(", "),html=parts.map(function(nm){var a=l.filter(function(x){return x[1]===nm})[0];return'<div class="an">'+esc(nm)+'</div>'+(a?'<small>'+esc(a[2])+'</small>':'')}).join("");
  var old=$("achb");if(old)old.remove();var d=document.createElement("div");d.id="achb";d.innerHTML='<div class="ai">'+ic("trophy",22)+'</div><div><b>Başarım açıldı</b>'+html+'</div>';d.onclick=function(){d.classList.remove("on");setTimeout(function(){d.remove()},500);try{mBadges()}catch(e){}};document.body.appendChild(d);
  requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add("on")})});setTimeout(function(){if(d.parentNode){d.classList.remove("on");setTimeout(function(){d.remove()},500)}},8000)})()}
-var _c5=celebrate;celebrate=function(t,s,i){if(t==="BAŞARIM AÇILDI"){achBanner(s);return}_c5(t,s,i)};
+UI28.banner=achBanner;
 
 /* barlar: sekmeye girince yalnızca bir kez, sonraki otomatik yenilemelerde tekrar etmez */
 var ENTRY=null,raf=0;
@@ -65,11 +65,11 @@ function renderModern(){var h='<div class="bm">'+bmHead();
   else{var l=localizeBoard(BD.u),key=BD.c,mx=Math.max.apply(null,l.map(function(x){return Number(x[key])||0}).concat([1])),top=l.slice(0,3);
    h+='<div class="bm-pod">'+[1,0,2].map(function(i){var x=top[i];if(!x)return'<div></div>';return'<div class="bm-p p'+(i+1)+'"><span class="bm-rk">'+(i+1)+'</span>'+Study.frame(x.u,x.av,i===0?72:56)+'<div class="pn">'+esc(x.u)+(x.u===ME?" (sen)":"")+'</div><div class="bm-v">'+bmFmt(x)+'</div>'+(x.u!==ME?'<button class="ghost sm" data-act="poke:'+esc(x.u)+'">Dürt</button>':'')+'</div>'}).join("")+'</div>';
    h+=l.slice(3).map(function(x,j){var p=Math.round((Number(x[key])||0)/mx*100);return'<div class="bm-r'+(x.u===ME?" me":"")+'"><span class="bm-rn">'+(j+4)+'</span>'+Study.frame(x.u,x.av,40)+'<div class="bm-rm"><div class="pn">'+esc(x.u)+(x.u===ME?" (sen)":"")+'</div><div class="bm-bar"><i style="width:'+p+'%"></i></div></div><span class="bm-rv">'+bmFmt(x)+'</span>'+(x.u!==ME?'<button class="ghost sm" data-act="poke:'+esc(x.u)+'">Dürt</button>':'')+'</div>'}).join("")}}
- h+=bmProfile()+'</div>';$("siraOut").innerHTML=h}
-var _rbN=renderBoard;renderBoard=function(){if((S.cfg.boardStyle||"modern")==="classic"){_rbN();var o=$("siraOut");if(o)o.insertAdjacentHTML("beforeend",'<div class="row" style="margin-top:12px"><button class="ghost sm" data-act="bstyle">Yeni görünüme geç</button></div>');return}renderModern();try{(window.__decor||function(){})()}catch(e){}};
+ h+=bmProfile()+FocusUI.showcase()+'</div>';$("siraOut").innerHTML=h}
+var _rbN=renderBoard;renderBoard=function(){if((S.cfg.boardStyle||"modern")==="classic"){_rbN();var o=$("siraOut");if(o)o.insertAdjacentHTML("beforeend",'<div class="row" style="margin-top:12px"><button class="ghost sm" data-act="bstyle">Yeni görünüme geç</button></div>'+FocusUI.showcase());return}renderModern();try{(window.__decor||function(){})()}catch(e){}};
 document.addEventListener("click",function(e){if(e.target.closest('[data-act="bstyle"]')){S.cfg.boardStyle=(S.cfg.boardStyle==="classic")?"modern":"classic";save();renderBoard()}});
 
 /* tema rengini sık kontrol et (gece/gündüz geçişi) */
-setInterval(function(){try{syncTheme()}catch(e){}},8000);
+
 try{renderHome()}catch(e){}
 })()}catch(err){console.warn("ek5.js",err)}

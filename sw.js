@@ -1,6 +1,6 @@
 // Uygulamanın çevrimdışı açılabilmesi için arayüz dosyalarını birlikte sakla.
-const CACHE = 'kasko-v19';
-const CORE = ['./','./index.html','./study.css','./learn.js','./study.js','./icon-180.png','./icon.svg','./logo.jpg',
+const CACHE = 'kasko-v28';
+const CORE = ['./','./index.html','./study.css','./focus.js','./reader.js','./learn.js','./study.js','./icon-180.png','./icon.svg','./logo.jpg',
   ...Array.from({length:10},(_,i)=>'./ek'+(i?i+1:'')+'.js')];
 
 self.addEventListener('install',event=>{

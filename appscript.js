@@ -287,7 +287,10 @@ function statOf_(d) {
   const minutes = (d.logs || []).reduce((n, l) => n + l.sec / 60, 0);
   const questions = (d.sorular || []).reduce((n, s) => n + Number(s.n), 0);
   const xp = Math.floor(minutes + questions * .5 + (d.tasks || []).filter(t => t.done).length * 10);
-  return { level: Math.floor(Math.sqrt(xp / 50)) + 1, days: days, c31: (d.sayac && d.sayac.a) || 0 };
+  const ach=(d.cfg&&d.cfg.ach)||{};
+  const selected=d.cfg&&Array.isArray(d.cfg.showcase)?d.cfg.showcase:[];
+  const showcase=selected.filter(k=>typeof k==='string'&&/^[a-z0-9]{1,12}$/.test(k)&&Object.prototype.hasOwnProperty.call(ach,k)&&ach[k]).slice(0,4);
+  return { showcase: showcase, level: Math.floor(Math.sqrt(xp / 50)) + 1, days: days, c31: (d.sayac && d.sayac.a) || 0 };
 }
 
 function putStat_(u, d) {
@@ -300,7 +303,7 @@ function board_(req) {
   if (!auth_(req.token)) return { ok: false, auth: false, error: 'Oturum yok' };
   const from = String(req.from || '0000-00-00'), to = String(req.to || '9999-99-99');
   const cache = CacheService.getScriptCache();
-  const ck = 'board_lv_' + (cache.get('bv') || '0') + '_' + from + '_' + to;
+  const ck = 'board_sv_' + (cache.get('bv') || '0') + '_' + from + '_' + to;
   const c = cache.get(ck);
   if (c) return JSON.parse(c);
   const names = rows_(sheetOf_('_Kullanicilar', ['kullanici', 'salt', 'hash', 'olusturma']), 4).map(r => String(r[0]));
@@ -318,7 +321,7 @@ function board_(req) {
     }
     let min = 0, q = 0;
     Object.keys(s.days).forEach(day => { if (day >= from && day <= to) { min += s.days[day].m; q += s.days[day].q; } });
-    return { u: u, min: Math.round(min), q: q, c31: s.c31 || 0, av: Object.assign({}, pm[u], {level: s.level || 1}) };
+    return { u: u, min: Math.round(min), q: q, c31: s.c31 || 0, av: Object.assign({}, pm[u], {level: s.level || 1, showcase: s.showcase || []}) };
   });
 
   const out = { ok: true, users: users };
@@ -725,7 +728,7 @@ function admin_(req) {
     const deneme = (d.denemeler || []).filter(x => inR(x.date)).map(x => {
       let n = 0;
       Object.keys(x.sc || {}).forEach(k => { n += x.sc[k].d - x.sc[k].y / 4; });
-      return { name: x.name, type: x.type, date: x.date, net: Math.round(n * 100) / 100, sc: x.sc || {}, konular: x.konular || [] };
+      return { name: x.name, type: x.type, date: x.date, net: x.totalNet!=null?Number(x.totalNet):Math.round(n * 100) / 100, sc: x.sc || {}, konular: x.konular || [] };
     });
     const rut = (d.rutin || []).map(r => ({ t: r.title, n: r.n, days: r.days }));
     return { u: u, olusturma: created, son: son, avSeed: (pm[u] || {}).seed || 0, avImg: !!(pm[u] && pm[u].img), min: Math.round(min), dersMin: dersMin, q: q, qd: qd, qy: qk - qd, qb: qb, dersQ: dersQ,
@@ -757,7 +760,7 @@ function writeAll_(d, daily, sfx) {
       toplam += net;
       detay.push([x.date, x.type, x.name, k, s.d, s.y, net, s.max]);
     });
-    ozet.push([x.date, x.type, x.name, toplam]);
+    ozet.push([x.date, x.type, x.name, x.totalNet!=null?Number(x.totalNet):toplam]);
   });
   put_('Denemeler' + sfx, ['Tarih', 'Tür', 'Deneme', 'Ders', 'Doğru', 'Yanlış', 'Net', 'Soru sayısı'], detay);
   put_('Deneme özeti' + sfx, ['Tarih', 'Tür', 'Deneme', 'Toplam net'], ozet);
