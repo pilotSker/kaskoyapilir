@@ -1,5 +1,7 @@
 // KASKO sunucu modülü 2: şu an çalışanlar (kimin sayacı açık). Gizli bilgi içermez.
 function extraAction_(req) {
+  if(req.action==='photo34')return photo34_(req);
+  if(req.action==='timer34')return timer34_(req);
   if (req.action === 'pres') return presSet_(req);
   if (req.action === 'live') return presLive_(req);
   if (req.action === 'jest_get') return jestGet_(req);
@@ -117,3 +119,69 @@ function jestDel_(req) {
   Object.keys(keys).forEach(k => delRows_(sh, 0, k, 3));
   return { ok: true };
 }
+
+
+function photo34_(r){
+ const u=auth_(r.token);
+ if(!u)return {ok:false,auth:false};
+ const id=String(r.id||'');
+ if(!/^[dh]\d{10,18}$/.test(id))return {ok:false};
+ const sh=sheetOf_('_SoruResim',['sahip','soru','sira','jpeg']);
+ const all=rows_(sh,2),ix=[];
+ let count=0;
+ all.forEach((a,i)=>{if(String(a[0])===u){count++;if(String(a[1])===id)ix.push(i+2)}});
+ if(r.mode==='get'){
+  if(!ix.length)return {ok:false,missing:true};
+  const data=ix.map(i=>String(sh.getRange(i,4).getValue()).slice(1)).join('');
+  return {ok:true,data}
+ }
+ if(r.mode==='put'){
+  const s=r.data;
+  if(typeof s!=='string'||s.length>360000||!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/=]+$/.test(s))return {ok:false};
+  const parts=s.match(/.{1,39000}/g);
+  if(count-ix.length+parts.length>1350)return {ok:false,error:'Fotoğraf alanı dolu.'};
+  const fresh=parts.map((v,i)=>[t_(u),t_(id),i,':'+v]);
+  const end=sh.getLastRow()+fresh.length;
+  if(end>sh.getMaxRows())sh.insertRowsAfter(sh.getMaxRows(),end-sh.getMaxRows());
+  sh.getRange(sh.getLastRow()+1,1,fresh.length,4).setValues(fresh);
+ }else if(r.mode!=='del')return {ok:false};
+ for(const n of ix.reverse())sh.deleteRow(n);
+ return {ok:true}
+}
+function timer34_(r){
+ if(!PUSH_SECRET||r.secret!==PUSH_SECRET)return {ok:false};
+ const p=PropertiesService.getScriptProperties(),now=Date.now();
+ if(r.mode==='set'){
+  const u=auth_(r.token);if(!u)return {ok:false,auth:false};
+  if(!/^\d{13}$/.test(String(r.start))||!Number.isSafeInteger(r.revision)||Math.abs(r.revision-now)>86400000)return {ok:false};
+  const key='clock34_'+sha_(u),old=JSON.parse(p.getProperty(key)||'null');
+  if(old&&old.rev>r.revision)return {ok:true,skip:true};
+  if(!r.running){
+   p.setProperty(key,JSON.stringify({rev:r.revision,paused:true}));return {ok:true,skip:true}
+  }
+  if(!Number.isFinite(r.elapsed)||r.elapsed<0||r.elapsed>604800)return {ok:false};
+  const n=Math.floor(r.elapsed/7200)+1,due=now+Math.ceil((7200*n-r.elapsed)*1000);
+  if(old&&old.start===r.start&&old.n===n&&Math.abs(old.due-due)<20000)return {ok:true,job:{key,id:old.id,n,due:old.due}};
+  const subs=rows_(pushSheet_(),1).some(v=>String(v[0])===u);
+  if(!subs)return {ok:false,disabled:true};
+  const id=Utilities.getUuid();
+  p.setProperty(key,JSON.stringify({id,u,start:r.start,n,due,rev:r.revision}));
+  return {ok:true,job:{key,id,n,due}}
+ }
+ if(!/^clock34_[\w+\/=-]{16,128}$/.test(r.key||'')||!r.id)return {ok:false};
+ const cur=JSON.parse(p.getProperty(r.key)||'null');
+ if(!cur||cur.id!==r.id||cur.n!==r.n||cur.due!==r.due)return {ok:true,skip:true};
+ if(now<cur.due-1500)return {ok:true,early:true};
+ if(r.mode==='check'){
+  const subs=[];
+  for(const a of rows_(pushSheet_(),3))if(String(a[0])===cur.u)try{subs.push(JSON.parse(String(a[2])))}catch(_){}
+  return {ok:true,subs}
+ }
+ if(r.mode==='done'){
+  if(r.stop){p.deleteProperty(r.key);return {ok:true}}
+  cur.n++;cur.due+=7200000;
+  p.setProperty(r.key,JSON.stringify(cur));return {ok:true}
+ }
+ return {ok:false}
+}
+

@@ -485,13 +485,13 @@ let trendSkip=0;
     const note=focus.lost===0?"Tüm sorular doğru.":`En büyük kayıp <b>${esc(focus.name)}</b> dersinde. ${
       focus.wrong*1.25>=focus.blank?"Bir yanlışı doğruya çevirirsen 1,25 net kazanırsın.":"Bir boşu doğru cevaplarsan 1 net kazanırsın."}`;
     return `<div class="ky-loss-sub">${context}</div>
-      <div class="ky-loss-summary"><strong>${netText(total("lost"))}</strong><span>${mean?"ort. net kaybı":"net kaybı"}</span></div>
+      <div class="sum34"><div><small>${mean?"Ortalama net":"Netim"}</small><strong>${netText(exams.reduce((a,v)=>a+totNet(v),0)/exams.length)}</strong></div><div><small>${mean?"Ort. net kaybı":"Net kaybı"}</small><strong>${netText(total("lost"))}</strong></div></div>
       <div class="ky-legend"><span>Yanlışlardan <b>${netText(wrong)}</b></span><span>Boşlardan <b>${netText(blank)}</b></span></div>
       ${rows.map(r=>{
         const old=before.find(x=>x.name===r.name&&x.max===r.max);
         const diff=old?r2(r.score-old.score):null;
         const delta=old?`<span title="Önceki denemeye göre net değişimi">${diff>0?"+":""}${netText(diff)} net</span>`:"";
-        return `<div class="ky-loss-row"><div><b>${esc(r.name)}</b><strong>${netText(r.lost)} kayıp</strong></div>
+        return `<div class="ky-loss-row"><div><b>${esc(r.name)}</b><strong>${netText(r.score)} net <em>· ${netText(r.lost)} kayıp</em></strong></div>
           <div class="ky-loss-track"><i style="width:${r.wrong*125/biggest}%"></i><i style="width:${r.blank*100/biggest}%"></i></div>
           <div><span>${netText(r.wrong)} yanlış · ${netText(r.blank)} boş</span>${delta}</div></div>`;
       }).join("")}

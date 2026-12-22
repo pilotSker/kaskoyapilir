@@ -1,5 +1,8 @@
 {
   "name": "kasko-yapilir",
   "private": true,
-  "dependencies": { "web-push": "^3.6.7" }
+  "dependencies": {
+    "web-push": "^3.6.7",
+    "@vercel/queue": "0.12.1"
+  }
 }

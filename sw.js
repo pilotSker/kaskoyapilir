@@ -93,8 +93,8 @@ self.addEventListener('push', (e) => {
   let d = { title: 'KASKO YKS', body: '' };
   try { d = e.data.json(); } catch (x) {}
   e.waitUntil(Promise.all([
-    self.registration.showNotification(d.title, { body: d.body, icon: 'icon-180.png', badge: 'icon-180.png', data: { url: d.url || './' } }),
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => l.forEach((c) => c.postMessage({ type: 'push', title: d.title, body: d.body }))),
+    self.registration.showNotification(d.title, { body: d.body, tag: d.tag || undefined, icon: 'icon-180.png', badge: 'icon-180.png', data: { url: d.url || './' } }),
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => l.forEach((c) => c.postMessage({ type: 'push', tag: d.tag, title: d.title, body: d.body }))),
   ]));
 });
 self.addEventListener('notificationclick', (e) => {

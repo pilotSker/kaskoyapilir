@@ -46,11 +46,44 @@ function lockSync(){var a=$("auth");document.body.classList.toggle("lockd",!!a&&
 if($("auth")){new MutationObserver(lockSync).observe($("auth"),{attributes:true,attributeFilter:["class","style"]});lockSync()}
 
 /* Check immediately on resume and at each two hour mark. */
+
 let sending32=false,retry32=0;
+let revision34=0,offline34=null;
+function schedule34(){
+ if(window.preview24||window.demoApi||!window.T2||!getToken())return;
+ const start=Number(T2.st||T2.t0||Date.now());
+ const running=!!T2.run,elapsed=Math.max(0,tmNow()),who=window.ME||'';
+ const revision=revision34=Math.max(revision34+1,Date.now());
+ const state={start,running,revision,elapsed};
+ const key="yks-mola34-"+who;
+ if(!running)lsSet(key,'');
+ const ready=r=>{
+  if(revision!==revision34||who!==(window.ME||''))return;
+  if(!r?.ok){offline34=r?.disabled?null:state;if(r?.disabled)lsSet(key,"");return}
+  offline34=null;lsSet(key,running?String(start):"")
+ };
+ fetch(vbase()+"/api/mola",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json","x-token":getToken()},body:JSON.stringify(state)}).then(r=>r.json()).then(ready).catch(()=>ready(null))
+}
+for(const k of ['tmToggle','tmSave','tmReset']){
+ const old=window[k];window[k]=function(...args){
+  const running=T2.run,el=T2.el;const result=old.apply(this,args);
+  if(T2.run!==running||T2.el!==el)schedule34();
+  return result
+ }
+}
+function resume34(){
+ if(document.hidden)return;
+ if(offline34||window.T2?.run&&lsGet("yks-mola34-"+(window.ME||""))!==String(T2.st||T2.t0))schedule34()
+}
+setTimeout(resume34,3500);
+document.addEventListener('visibilitychange',resume34);
+window.addEventListener('online',resume34);
+navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.tag?.startsWith("mola-")&&T2.run)lsSet("yks-t2h-"+(window.ME||""),String(T2.st||T2.t0)+":"+Math.floor(tmNow()/7200))});
+
 async function remind32(){
  if(sending32||!window.T2?.run||!getToken()||!navigator.onLine||Date.now()<retry32||window.preview24)return;
  const n=Math.floor(tmNow()/7200);
- if(n<1)return;
+ if(n<1||lsGet("yks-mola34-"+(window.ME||""))===String(T2.st||T2.t0))return;
  const who=window.ME||"",key=String(T2.st||T2.t0)+":"+n;
  const slot="yks-t2h-"+who;
  if(lsGet(slot)===key||lsGet("yks-t2h")===key)return;
@@ -69,7 +102,7 @@ async function remind32(){
   else await attempt()
  }catch{retry32=Date.now()+60000}finally{sending32=false}
 }
-setInterval(remind32,6000);
+setInterval(()=>{if(!document.hidden&&window.T2?.run){remind32();if(offline34&&Date.now()-revision34>60000)resume34()}},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)remind32()});
 window.addEventListener("pageshow",remind32);
 window.addEventListener("online",()=>{retry32=0;remind32()});

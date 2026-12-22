@@ -1,7 +1,7 @@
 /* KASKO ek modülü 9 (ek9.js): sürprizin başında kaydırarak açılan mektup. */
 try{(function(){
 if(window.__EK9)return;window.__EK9=1;
-var OK=false,DEF="Talha,\n\nBu mektubu açtığına göre devamını da görmek istersin. Küçük bir sürprizim var; hazırsan başlayalım.\n\n— Seni düşünen bir dostun";
+var OK=false;
 var st=document.createElement("style");st.textContent=[
 "#letOv{position:fixed;inset:0;z-index:1600;background:radial-gradient(900px 600px at 50% 35%,#2b1d12,#0b0806 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;touch-action:none;animation:jin .5s ease;-webkit-user-select:none;user-select:none}",
 "#letOv .env{--p:0;position:relative;width:min(82vw,430px);aspect-ratio:1.5;perspective:900px;cursor:grab}",
@@ -30,7 +30,7 @@ document.addEventListener("click",function(e){if(OK)return;var el=e.target.close
  var txt=el.getAttribute("data-act")==="jPrev"?(($("jLt")||{}).value||""):savedLetter();if(!txt.trim())return;
  e.stopPropagation();e.preventDefault();letterRun(txt,function(){OK=true;el.click();OK=false})},true);
 /* hazırlık penceresine mektup kutusu */
-new MutationObserver(function(){var f=$("jF");if(f&&!$("jLt")){var v=lsGet("yks-jest-letter");if(v==null)v=DEF;f.insertAdjacentHTML("beforebegin",'<label style="display:block;color:var(--mut);font-size:.8rem;margin-bottom:6px">Mektup (başta kaydırarak açılır, boş bırakırsan mektup olmaz)<textarea id="jLt" rows="4" style="width:100%;margin-top:2px"></textarea></label>');$("jLt").value=v}}).observe(document.body,{childList:true,subtree:true});
-document.addEventListener("input",function(e){if(e.target&&e.target.id==="jLt")lsSet("yks-jest-letter",e.target.value)});
+new MutationObserver(function(){var f=$("jF");if(f&&!$("jLt")){var v="";f.insertAdjacentHTML("beforebegin",'<label style="display:block;color:var(--mut);font-size:.8rem;margin-bottom:6px">Mektup (başta kaydırarak açılır, boş bırakırsan mektup olmaz)<textarea id="jLt" rows="4" style="width:100%;margin-top:2px"></textarea></label>');$("jLt").value=v}}).observe(document.body,{childList:true,subtree:true});
+
 var _api=api;api=function(a,x){if(a==="jest_set"&&x&&x.jest&&$("jLt"))x.jest.letter=$("jLt").value;return _api.apply(this,arguments)};
 })()}catch(err){console.warn("ek9.js",err)}
