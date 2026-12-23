@@ -96,7 +96,7 @@ module.exports = async (req, res) => {
   });
   const body = JSON.stringify({
     contents,
-    generationConfig: { maxOutputTokens: 4096, ...(json ? { responseMimeType: 'application/json' } : {}) },
+    generationConfig: { maxOutputTokens: json ? 4096 : 6144, ...(json ? { responseMimeType: 'application/json' } : {}) },
   });
 
   const start = Date.now();
@@ -110,7 +110,7 @@ module.exports = async (req, res) => {
         const { r, d } = await callGemini(model, key, body, remaining);
         if (r.ok) {
           const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
-          const text = parts.map((p) => p.text || '').join('');
+          const text = parts.filter((p) => !p.thought).map((p) => p.text || '').join('');
           if (!text) return res.status(502).json({ error: 'Gemini boş yanıt döndürdü (' + model + '). Güvenlik filtresi olabilir.' });
           return res.status(200).json({ text });
         }
