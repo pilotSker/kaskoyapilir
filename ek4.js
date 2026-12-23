@@ -220,12 +220,13 @@ if(typeof goalConfetti==="function"){var _gc=goalConfetti;goalConfetti=function(
   const dx=Math.abs(t.clientX-down.x),dy=t.clientY-down.y;
   if(!down.vertical&&Math.max(dx,Math.abs(dy))<12)return;
   if(dy<9||dy<dx*1.85)return finishPull();
+  if(e.cancelable)e.preventDefault();
   down.vertical=true;down.ready=dy>=94;
   gauge.hidden=dy<21;
   gauge.style.transform=`translate(-50%,${Math.min(dy*.46,56)}px)`;
   dial.style.transform=`rotate(${Math.min(360,dy*3.8)}deg)`;
   text.textContent=down.ready?"Yenilemek için bırak":"Yenilemek için çek"
- },{passive:true});
+ },{passive:false});
  shell.addEventListener("touchcancel",finishPull,{passive:true});
  shell.addEventListener("touchend",e=>{
   const t=e.changedTouches[0];
