@@ -9,9 +9,10 @@ async function server(data){
  return res.json()
 }
 async function queue(job){
- const delaySeconds=Math.max(0,Math.ceil((job.due-Date.now())/1000));
- if(delaySeconds>15000)throw Error("Invalid delay");
- await send("kasko-mola",job,{delaySeconds,retentionSeconds:Math.max(10800,delaySeconds+3600),idempotencyKey:`${job.id}-${job.n}`})
+ const note=job.key.startsWith("note35_"),wait=Math.max(0,Math.ceil((job.due-Date.now())/1000));
+ if(!note&&wait>15000||wait>366*86400)throw Error("Invalid delay");
+ const delaySeconds=Math.min(wait,6*86400);
+ await send("kasko-mola",job,{delaySeconds,retentionSeconds:Math.max(10800,delaySeconds+3600),idempotencyKey:`${job.id}-${job.n}`+(note?`-${job.hop||0}`:"")})
 }
 const fire=handleCallback(async message=>{
  const {key,n,due,id}=message;
@@ -19,12 +20,14 @@ const fire=handleCallback(async message=>{
  const job={key,n,due,id};
  const check=await server({...job,mode:"check"});
  if(check.skip)return;
+ const note=key.startsWith("note35_");
+ if(note&&check.ok&&check.early&&due-Date.now()>10000){await queue({...job,hop:(message.hop||0)+1});return}
  if(!check.ok||check.early)throw Error("Check failed");
  webpush.setVapidDetails('mailto:admin@kasko.app',process.env.VAPID_PUBLIC_KEY,process.env.VAPID_PRIVATE_KEY);
- const stop=!check.subs?.length;
+ const stop=note||!check.subs?.length;
  if(!stop)await queue({...job,due:due+7200000,n:n+1});
- if(Date.now()-due<1800000){
-  const payload=JSON.stringify({title:"KASKO YKS",body:`Sayaç ${n*2} saat oldu. Biraz su içip kısa bir mola vermek ister misin?`,tag:`mola-${id}-${n}`,url:"./"});
+ if(check.subs?.length&&Date.now()-due<1800000){
+  const payload=JSON.stringify({title:"KASKO YKS",body:note?"Soru defterindeki bir soruyu tekrar etme zamanı.":`Sayaç ${n*2} saat oldu. Biraz su içip kısa bir mola vermek ister misin?`,tag:note?`soru-${id}`:`mola-${id}-${n}`,url:note?"./#defter35":"./"});
   const ok=await Promise.all(check.subs.map(async sub=>{
    try{
     const url=new URL(sub.endpoint);
@@ -42,6 +45,16 @@ module.exports=async function(req,res){
  if(!secret||!process.env.VAPID_PUBLIC_KEY||!process.env.VAPID_PRIVATE_KEY)return res.status(503).json({ok:false});
  if(req.headers['x-token']){
   const data=req.body||{};
+  if(typeof data.note==='string'){
+   if(!/^[dh]\d{1,18}$/.test(data.note)||!Number.isSafeInteger(data.due)||data.due<0)return res.status(400).json({ok:false});
+   const params={mode:'note',token:req.headers['x-token'],note:data.note,due:data.due};
+   try{
+    const r=await server(params);
+    if(!r.ok)return res.status(200).json({ok:false,disabled:!!r.disabled});
+    if(r.job)await queue(r.job);
+    return res.status(200).json({ok:true})
+   }catch{return res.status(503).json({ok:false})}
+  }
   if(typeof data.running!=='boolean'||!Number.isFinite(data.elapsed))return res.status(400).json({ok:false});
   try{
    const r=await server({mode:'set',token:req.headers['x-token'],running:data.running,start:data.start,elapsed:data.elapsed,revision:data.revision});
