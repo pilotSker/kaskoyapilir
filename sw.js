@@ -100,7 +100,7 @@ self.addEventListener('push', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => {
-    for (const c of l) if ('focus' in c) return c.focus();
+    for (const c of l) if ('focus' in c) { if(e.notification.data?.url==='./#defter35')c.postMessage({type:'openNote35'});return c.focus() }
     return clients.openWindow((e.notification.data && e.notification.data.url) || './');
   }));
 });

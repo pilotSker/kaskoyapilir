@@ -61,7 +61,7 @@ const landscape=matchMedia("(orientation:landscape)");
   const dateOf=d=>new Date(d+"T12:00:00");
   const dayName=d=>GUN[dateOf(d).getDay()];
   const shortDate=d=>dateOf(d).toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
-  let chosen=null;const today27=()=>iso(new Date());
+  let chosen=null;const today27=()=>iso(now6());
 
   function weekOf(d){
     const first=plus(d,-((dateOf(d).getDay()-(S.cfg.ws??1)+7)%7));

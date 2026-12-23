@@ -151,6 +151,16 @@ function photo34_(r){
 function timer34_(r){
  if(!PUSH_SECRET||r.secret!==PUSH_SECRET)return {ok:false};
  const p=PropertiesService.getScriptProperties(),now=Date.now();
+ if(r.mode==='note'){
+  const u=auth_(r.token);if(!u||!/^[dh]\d{1,18}$/.test(r.note))return {ok:false};
+  const key='note35_'+sha_(u+'_'+r.note),due=r.due;
+  if(due===0){p.deleteProperty(key);return {ok:true}}
+  if(!Number.isSafeInteger(due)||due<=now||due>now+366*86400000)return {ok:false};
+  if(!rows_(pushSheet_(),1).some(v=>String(v[0])===u))return {ok:false,disabled:true};
+  const id=Utilities.getUuid(),n=1;
+  p.setProperty(key,JSON.stringify({id,u,n,due}));
+  return {ok:true,job:{key,id,n,due}}
+ }
  if(r.mode==='set'){
   const u=auth_(r.token);if(!u)return {ok:false,auth:false};
   if(!/^\d{13}$/.test(String(r.start))||!Number.isSafeInteger(r.revision)||Math.abs(r.revision-now)>86400000)return {ok:false};
@@ -168,7 +178,7 @@ function timer34_(r){
   p.setProperty(key,JSON.stringify({id,u,start:r.start,n,due,rev:r.revision}));
   return {ok:true,job:{key,id,n,due}}
  }
- if(!/^clock34_[\w+\/=-]{16,128}$/.test(r.key||'')||!r.id)return {ok:false};
+ if(!/^(?:clock34_|note35_)[\w+\/=-]{16,128}$/.test(r.key||'')||!r.id)return {ok:false};
  const cur=JSON.parse(p.getProperty(r.key)||'null');
  if(!cur||cur.id!==r.id||cur.n!==r.n||cur.due!==r.due)return {ok:true,skip:true};
  if(now<cur.due-1500)return {ok:true,early:true};
