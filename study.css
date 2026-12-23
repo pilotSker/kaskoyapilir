@@ -1162,12 +1162,12 @@ html.sleep34 body .wrap *,html.sleep34 #mdl *{animation-play-state:paused!import
 
 
 
-@keyframes gauge35{from{clip-path:inset(0 85% 0 0)}to{clip-path:inset(0 0 0 85%)}}
+
 #home2 .k20-clock[data-pos] .pv-duo .k20-dial{padding:6px 0 8px;display:grid;justify-items:center;grid-template-columns:minmax(0,1fr);align-content:center;overflow:visible;gap:0;min-width:0}
 #home2 .k20-clock .k20-dial svg.k20-ticks{grid-area:1/1;position:relative;inset:auto;width:100%;max-width:294px;height:auto;max-height:none;aspect-ratio:300/94;z-index:0;overflow:visible}
 #home2 .k20-clock .k20-dial #tmClock{grid-area:2/1;line-height:1.1;padding:1px 0 0;max-width:100%;font-size:min(20.6cqw,2.75rem)}
 #home2 .k20-dial #tmToday{grid-area:3/1;line-height:1.3;margin-top:6px}
-html body[data-tab=plan] #shell28 #home2 .k20-clock.e24-run .k20-dial .e24-sweep{animation:gauge35 2.45s linear infinite!important;opacity:1}
+html body[data-tab=plan] #shell28 #home2 .k20-clock.e24-run .k20-dial .e24-sweep{animation:drive36 3.45s linear infinite normal!important;opacity:1}
 html.sleep34 body[data-tab=plan] #shell28 #home2 .k20-clock.e24-run .k20-dial .e24-sweep{animation-play-state:paused!important}
 #yz .c25-main footer{padding:6px clamp(9px,1.4vw,16px) 9px}
 #yz .c25-main footer .c25-input{padding:6px 8px;margin:5px 0 2px;border-radius:18px;line-height:1}
@@ -1260,3 +1260,76 @@ html.kb34 body.route35 #shell28{height:var(--vh34);position:fixed;inset:var(--to
 @keyframes barIn35{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 
 @media(max-width:520px){#mdl .grid34>label:has(#mode34){grid-column:1/-1;grid-row:2} #mdl .grid34>label:has(#type34){grid-row:1;grid-column:2}}
+
+html body.route35 #shell28 #mdl.pageHost35>.sheet.v23-more{display:flex!important;flex-direction:column;gap:0;padding:0 clamp(12px,3vw,32px)!important;align-items:stretch;overflow:hidden}
+html body.route35 #shell28 #mdl .v23-more>h2{position:relative;display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;gap:12px;inset:auto;padding:10px 0 12px;margin:0 auto;width:100%;max-width:940px;line-height:1.35;font-size:1.19rem}
+html body.route35 #shell28 #mdl .v23-more>h2 button{position:static;transform:none;flex:none}
+html body.route35 #shell28 #mdl .v23-more>.v23-menu{flex:1;min-height:0;width:100%;max-width:940px;box-sizing:border-box;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))!important;grid-auto-rows:auto;align-content:start;overflow-y:auto;overflow-x:hidden;gap:10px;margin:0 auto;padding:4px 1px 22px;overscroll-behavior:contain}
+html body.route35 #shell28 #mdl .v23-menu>button.mi{display:grid!important;grid-template-columns:28px minmax(0,1fr) 30px!important;grid-area:auto!important;align-items:center;justify-items:start;gap:10px;text-align:left;width:100%;min-width:0;min-height:62px;max-width:none;max-height:none!important;height:auto!important;border-radius:16px;box-sizing:border-box;padding:12px 14px;margin:0;line-height:1.35;font-size:15px;white-space:normal;opacity:1;transform:none}
+html body.route35 #shell28 #mdl .v23-menu>.mi>svg:first-child{display:block;width:23px;height:23px;justify-self:center}
+html body.route35 #shell28 #mdl .v23-menu>.mi>svg:last-child{width:29px;height:29px;padding:6px;box-sizing:border-box;justify-self:end}
+html body.route35 #shell28 #mdl .v23-menu>.mi span{display:block;overflow:visible;white-space:normal;word-break:normal;min-width:0;text-align:left;line-height:1.3}
+html body #shell28 #nav2.sub36 button.on:not(.chosen36),html body #nav2.sub36 button.on:not(.chosen36){background:transparent!important;box-shadow:none!important;color:var(--mut)!important;border-color:transparent!important}
+html body #shell28 #nav2.sub36 button.chosen36,html body #nav2.sub36 button.chosen36{color:var(--ink)!important;background:rgba(31,180,108,.12)!important;box-shadow:inset 0 0 0 1px rgba(31,180,108,.28)!important}
+html body #nav2.sub36 button.chosen36 svg{color:#17ac72!important}
+@keyframes drive36{0%{clip-path:inset(0 100% 0 0);opacity:1}9%{clip-path:inset(0 85% 0 0);opacity:1}62%{clip-path:inset(0 0 0 85%);opacity:1}71%{clip-path:inset(0 0 0 100%);opacity:1}71.02%,100%{clip-path:inset(0 0 0 100%);opacity:0}}
+html body[data-tab=plan] #shell28 #home2 .k20-clock[data-pos].e24-run .k20-dial .e24-sweep{animation:drive36 3.45s linear infinite normal both!important;transition:none!important;transform:none!important}
+
+#konu.topics36{--kt36:#198559;--ktbg36:#29976317;--track36:#8e8e991e}
+html[data-look=kehribar] #konu.topics36{--kt36:#bd7d29;--ktbg36:#d993281a}
+#konu.topics36>.card:first-child,#konu.topics36 [hidden],#konu[data-topic36=lessons] #kList>:not(.lessons36),#konu[data-topic36=exams] #kList>.lessons36{display:none!important}
+#konu .topic36,#konu .tools36,#konu .lessons36>details{border:1px solid var(--line,#8883);border-radius:18px;background:var(--card);box-shadow:none;padding:17px}
+#konu .topic36{margin-bottom:12px}
+#konu .title36{display:flex;align-items:center;justify-content:space-between}
+#konu .title36 h2{display:block;font-size:1.4rem;letter-spacing:-.04em;margin:0}
+#konu .title36 p{color:var(--mut);font-size:.84rem;margin:5px 0}
+#konu .title36 strong{font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--kt36);font-size:1.75rem}
+#konu .topic36 progress{appearance:none;display:block;width:100%;height:7px;border:0;background:var(--track36);color:var(--kt36);margin:10px 0 18px;border-radius:9px;overflow:hidden}
+#konu .topic36 progress::-webkit-progress-bar{background:transparent}
+#konu .topic36 progress::-webkit-progress-value{background:var(--kt36);border-radius:9px;transition:width .2s}
+#konu .topic36 progress::-moz-progress-bar{background:var(--kt36)}
+#konu .tabs36,#konu .tools36>div{display:flex;align-items:center;gap:5px;background:var(--track36);padding:4px;border-radius:13px}
+#konu :is(.tabs36,.tools36) button{flex:1;background:transparent;color:var(--mut);border:0;box-shadow:none;border-radius:10px;padding:9px 6px;white-space:nowrap;font-size:.84rem;line-height:1.3;min-height:36px}
+#konu :is(.tabs36,.tools36) button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 5px #0001}
+#konu .tools36{display:flex;gap:12px;align-items:center;padding:0;background:none;border:none;flex-wrap:wrap;margin-bottom:12px}
+#konu .tools36>div{flex:1 1 310px}
+#konu .tools36 label{display:flex;align-items:center;color:var(--mut);flex:2 1 300px;gap:10px;padding:0 13px;border:1px solid var(--line);background:var(--card);border-radius:14px}
+#konu .tools36 input{font-size:16px;flex:1;width:100%;min-width:0;padding:11px 0;border:0;background:transparent;color:var(--ink)}
+#konu .tools36 label:focus-within{outline:2px solid var(--kt36)}
+#konu .lessons36{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,306px),1fr));gap:10px;align-items:start;background:transparent;padding:0;border:none;margin:0!important;box-shadow:none}
+#konu .lessons36::details-content{display:contents}
+#konu .lessons36>summary{display:none}
+#konu .lessons36>details{margin:0!important;padding:0;min-width:0;overflow:hidden}
+#konu .lessons36>details[open]{border-color:color-mix(in srgb,var(--kt36) 35%,transparent)}
+#konu .lessons36>details>summary{display:grid;align-items:center;grid-template-columns:1fr auto 22px;gap:12px 8px;cursor:pointer;font-size:.93rem;list-style:none;padding:17px}
+#konu summary::-webkit-details-marker{display:none}
+#konu .lessons36>details>summary span{font-size:.78rem;font-weight:600}
+#konu .lessons36>details>summary:before{content:"";grid-column:1/-1;grid-row:2;height:4px;border-radius:9px;background:linear-gradient(to right,var(--kt36) var(--pct36),var(--track36) 0)}
+#konu .lessons36>details>summary:after{content:"";width:7px;height:7px;border-right:1.6px solid var(--mut);border-bottom:1.6px solid var(--mut);transform:rotate(45deg);justify-self:center;margin-top:-4px}
+#konu .lessons36>details[open]>summary:after{transform:rotate(225deg);margin-top:3px}
+#konu .lessons36>details>div{margin:0!important;padding:0 10px 10px}
+#konu .lessons36 .task{gap:10px;min-height:40px;font-size:.9rem;padding:9px;border:0;border-radius:10px}
+#konu .lessons36 .task:has(:checked){background:var(--ktbg36)}
+#konu .lessons36 input{accent-color:var(--kt36)}
+#konu .lessons36 button{width:100%;margin-top:8px;font-size:.85rem}
+@media(max-width:440px){#konu .tools36{gap:7px}#konu .topic36{padding:14px}}
+
+html.sleep34 body[data-tab=plan] #shell28 #home2 .k20-clock[data-pos].e24-run .k20-dial .e24-sweep{animation-play-state:paused!important}
+
+html body #yz .c25-main #c25-messages{width:100%!important;max-width:none!important;box-sizing:border-box}
+html body #yz #c25-messages .c25-answer,html body #yz #c25-messages .c25-answer>div{display:block;align-self:stretch;min-width:0;width:100%!important;max-width:none!important;box-sizing:border-box;white-space:pre-line;overflow-wrap:break-word;word-break:normal;text-align:left;line-height:1.58}
+html body #yz #c25-messages .c25-answer>div>strong{display:inline;line-height:inherit;padding:0;margin:0}
+html body #yz #c25-messages .c25-answer .eq35{display:inline-block;white-space:normal;max-width:100%;min-width:0;line-height:1.22;box-sizing:border-box;padding:0;margin:0;overflow:visible;vertical-align:baseline}
+html body #yz #c25-messages .c25-answer .eq35 svg{display:inline-block;max-width:100%;height:auto;overflow:visible;vertical-align:middle!important}
+html body #yz #c25-messages .c25-answer .inline36 svg{vertical-align:baseline!important}
+html body #yz #c25-messages .c25-answer .eq35.variable36{display:inline;font:italic 1.07em Georgia,serif;vertical-align:baseline}
+html body #yz #c25-messages .c25-answer .line36{padding:4px 0;vertical-align:middle}
+html body #yz #c25-messages .mathcard35{white-space:normal;line-height:1.42}
+html body #yz #c25-messages .mathcard35 .eq35.line36{display:block;max-width:100%;margin:4px 0;padding:3px 0}
+html body #yz #c25-messages .c25-answer .inline36:has(svg){vertical-align:middle;line-height:0}
+html body #yz #c25-messages .c25-answer .eq35 svg[width]{object-fit:contain}
+html body #yz #c25-messages .c25-answer .out35{font-size:.88rem;min-height:38px;padding:8px 12px;border-radius:12px;margin:14px 0 6px}
+
+html body #shell28 #nav2.sub36 button:not(.chosen36):is(.on,[data-go]),html body #nav2.sub36 button:not(.chosen36):is(.on,[data-go]){background:transparent!important;box-shadow:none!important;color:var(--mut)!important;border-color:transparent!important}
+
+html body #nav2.e24-nav.sub36::before,html body #shell28 #nav2.sub36::before{display:none!important;opacity:0!important;transition:none!important}

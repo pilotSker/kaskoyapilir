@@ -28,7 +28,7 @@ var _dl=DERSL;DERSL=function(){return["Paragraf"].concat(_dl().filter(function(x
 function qEntry(k,ders,n){return{id:Date.now()+Math.floor(Math.random()*1e6),date:resultDate(k),ders:ders||"Genel",n:n,d:null,b:0,rk:k,auto:1}}
 (function(){if(!S.cfg.autoQ){S.tasks.forEach(function(t){if(t.done)t._aq=1});S.cfg.autoQ=1}})();
 function syncAuto(){var ch=false;S.tasks.forEach(function(t){var k="t"+t.id,has=S.sorular.some(function(s){return s.rk===k});
- if(t.done&&t.n>0&&!t._aq&&!has&&!(S.res[k]&&(S.res[k].d+S.res[k].y>0))){S.sorular.push(qEntry(k,t.subj,t.n));t._aq=1;ch=true}
+ if(t.done&&t.n>0&&!t._aq&&!has&&!(S.res[k]&&(S.res[k].d+S.res[k].y+(S.res[k].b||0)>0))){S.sorular.push(qEntry(k,t.subj,t.n));t._aq=1;ch=true}
  else if(!t.done&&t._aq){S.sorular=S.sorular.filter(function(s){return!(s.rk===k&&s.auto)});delete t._aq;ch=true}});if(ch){save();rr()}}
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute("data-c"))setTimeout(syncAuto,0)});
 var _rt=resTxt;resTxt=function(k){var s=_rt(k),o=S.res[k];if(s&&!(o&&o.unk))return s;var e=S.sorular.filter(function(x){return x.rk===k&&x.d==null})[0];return e?" · "+e.n+" soru çözüldü":s};
