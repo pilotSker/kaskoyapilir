@@ -638,6 +638,190 @@ function story(){
 new MutationObserver(()=>{if($("ws").classList.contains('hide'))delete $("ws").dataset.month24}).observe($("ws"),{attributes:true,attributeFilter:["class"]});
 function doubtful(filter="open"){window.K34?.book("d",filter==="done"?"done":"all")}
 
+const style38=document.createElement("style");
+style38.textContent=`@keyframes light38{
+ 0%{stroke-dashoffset:var(--from38)}
+ 66.666667%,100%{stroke-dashoffset:var(--to38)}
+}
+html body[data-tab=plan] #shell28 #home2 .k20-clock[data-pos].e24-run .k20-dial .meter38.e24-sweep,
+#e24-stage .meter38.e24-sweep{
+ animation:none!important;clip-path:none!important;-webkit-clip-path:none!important;transform:none!important;
+ opacity:1;pointer-events:none;display:block!important
+}
+html body #home2 .k20-clock.e24-run .k20-ticks:not(.e24-sweep){opacity:.52}
+html body #home2 .k20-clock.e24-run .meter38 path,#e24-stage .meter38 path{
+ animation:light38 3s cubic-bezier(.28,.13,.55,.96) infinite both!important
+}
+.meter38 path.fill38{opacity:.45}
+html.sleep34 body #home2 .k20-clock.e24-run .meter38 path{animation-play-state:paused!important}
+html.clock25 body #home2 .k20-clock.e24-run .k20-dial .meter38{visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+ html body #home2 .k20-clock.e24-run .meter38 .fill38{opacity:.72}
+}
+/* Reuse all seven native buttons, including the original labels. */
+#barSettings38{display:none}
+@media (max-width:599px), (max-width:759px) and (max-height:499px){
+ html[data-bar38=pill] body #shell28{
+  --high38:clamp(40px,12vw,46px);
+  --base38:max(4px,var(--bottom28));
+  --space38:calc(var(--high38) + var(--base38) + 22px);
+  grid-template-rows:minmax(0,1fr)
+ }
+ html[data-bar38=pill] body:not(.route35):not([data-tab=yz]) #shell28>.wrap{
+  padding-bottom:var(--space38);scroll-padding-bottom:var(--space38)
+ }
+ html[data-bar38=pill] body.route35 #shell28 #mdl.pageHost35>.sheet:not(.sheet34):not(.v23-more),
+ html[data-bar38=pill] body.route35 #shell28 #mdl.pageHost35 .v23-more>.v23-menu,
+ html[data-bar38=pill] body.route35 #shell28 #mdl.pageHost35 .body34{
+  padding-bottom:var(--space38)!important;scroll-padding-bottom:var(--space38)
+ }
+ html[data-bar38=pill]:not(.typing28):not(.kb34) body[data-tab=yz]:not(.route35) #shell28>.wrap{
+  padding-bottom:calc(var(--space38) - 4px)
+ }
+ html[data-bar38=pill] body #shell28>#nav2{
+  grid-area:1/1;align-self:end;z-index:30;
+  --in38:clamp(4px,calc(12vw - 34.4px),14px);
+  --pad38:clamp(9px,3vw,14px);
+  --oval38:min(74px,calc(var(--w24) + 6px));--pickH38:clamp(36px,11.2vw,44px);
+  justify-self:stretch;gap:0;width:auto;max-width:none;min-height:0;
+  margin:5px calc(var(--in38) + var(--right28)) var(--base38) calc(var(--in38) + var(--left28));
+  padding:3px var(--pad38);box-sizing:border-box;overflow:hidden;
+  background:linear-gradient(117deg,#202226,#111216);border-radius:999px;border:1px solid #ffffff20;
+  box-shadow:0 3px 9px #0002;isolation:isolate
+ }
+ @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html[data-bar38=pill] body #shell28>#nav2{
+   background:linear-gradient(117deg,rgba(32,34,38,.96),rgba(17,18,22,.96));
+   -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important
+  }
+ }
+ html[data-bar38=pill] body #shell28>#nav2.e24-nav::before{
+  display:block!important;opacity:1!important;border-radius:999px;
+  height:var(--pickH38);width:var(--oval38);background:#72ff532e;
+  transform:translate(calc(var(--x24) + (var(--w24) - var(--oval38))/2),calc(var(--y24) + (var(--h24) - var(--pickH38))/2));
+  transition:transform .28s cubic-bezier(.22,.78,.21,1)!important
+ }
+ html[data-bar38=pill] body #shell28>#nav2.e24-nav button:not(.wo){
+  flex:1 1 0%!important;padding:0!important;margin:0!important;min-width:0;border:0!important;height:calc(var(--high38) + 4px);min-height:44px;flex-direction:column;gap:2px;
+  border-radius:999px;box-shadow:none!important;align-items:center;justify-content:center;
+  background:transparent!important;color:#f8f9fb!important;transition:color .18s ease
+ }
+ html[data-bar38=pill] body #shell28>#nav2.e24-nav button:not(.wo)>span:not(.rip){
+  position:static;display:block;white-space:nowrap;line-height:1.12;font-size:clamp(6.8px,2.44vw,10.5px)!important;
+  font-weight:550;letter-spacing:-.024em;text-align:center;max-width:none!important;color:inherit;overflow:visible;padding:0;margin:0; -webkit-text-size-adjust:100%
+ }
+ html[data-bar38=pill] body #shell28>#nav2.e24-nav button[data-go=more]:not(.wo)>span:not(.rip){
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
+ }
+ html[data-bar38=pill] body #shell28>#nav2.e24-nav button:not(.wo)>svg{
+  width:clamp(16px,5.6vw,21px)!important;height:clamp(16px,5.6vw,21px)!important;
+  margin:0!important;color:inherit!important;stroke-width:2;transition:transform .18s ease;transform:scale(1)
+ }
+ html[data-bar38=pill] body #shell28>#nav2.e24-nav:not(.sub36) button.on:not(.wo),
+ html[data-bar38=pill] body #shell28>#nav2.e24-nav.sub36 button[data-go=more]{
+  color:#80ff61!important;background:transparent!important;box-shadow:none!important
+ }
+ html[data-bar38=pill] body #shell28>#nav2.e24-nav button[data-go=more]:not(.wo)>svg{width:22px!important;height:22px!important}
+ html[data-bar38=pill] body #shell28>#nav2.e24-nav button:not(.wo):active>svg{transform:scale(.87)}
+ html[data-bar38=pill] body #shell28>#nav2 button:focus-visible{outline:2px solid #8af971;outline-offset:-3px}
+ #barSettings38{display:block;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+}
+#barPrompt38{
+ position:fixed;margin:auto;box-sizing:border-box;inset:0;overflow:auto;
+ width:min(calc(100vw - 28px),380px);max-width:100%;max-height:calc(100vh - 48px);
+ max-height:calc(100dvh - var(--top28) - var(--bottom28) - 32px);
+ padding:clamp(16px,4.8vw,22px);border:1px solid var(--line);border-radius:24px;
+ color:var(--ink);background:var(--card);box-shadow:0 14px 48px #0002;overscroll-behavior:contain
+}
+#barPrompt38::backdrop{background:#06091288}
+#barPrompt38 h2,#barSettings38 h2{margin:0 0 7px;font-size:1.15rem;line-height:1.25;letter-spacing:-.025em}
+#barPrompt38 p,#barSettings38 p{font-size:.84rem;color:var(--mut);line-height:1.42;margin:0 0 14px}
+#barPrompt38 small{display:block;color:var(--mut);margin-top:14px;font-size:.76rem;text-align:center}
+.pick38{display:grid;grid-template-columns:1fr;gap:9px}
+.pick38 button{background:var(--card2);color:var(--ink);border:1px solid var(--line);padding:10px 11px 11px;width:100%;min-width:0;text-align:left;border-radius:16px;display:grid;gap:9px;box-shadow:none}
+.pick38 button[aria-pressed=true]{border-color:var(--ink)}
+.pick38 strong{font-size:.91rem;display:flex;align-items:center;justify-content:space-between;line-height:1.3}
+.pick38 strong i{font-style:normal;color:var(--mut);font-size:1rem}
+.pick38 .sample38{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:0;padding:4px;min-height:39px;box-sizing:border-box;border-radius:9px;background:var(--card);border:1px solid var(--line)}
+.sample38>span{padding:3px 0;display:grid;justify-items:center;gap:2px;color:var(--mut);line-height:1}
+.sample38>span svg{width:15px!important;height:15px!important}
+.sample38>span em{font-size:clamp(4px,1.33vw,6px);font-weight:500;font-style:normal;white-space:nowrap}
+.sample38>span:first-child{color:var(--ink);background:var(--veil);border-radius:6px}
+.pick38 [data-pick38=pill] .sample38{background:#16171b;border-radius:999px;border-color:#ffffff14;padding:3px 4px;grid-template-columns:repeat(7,minmax(0,1fr))}
+.pick38 [data-pick38=pill] .sample38>span{color:white;padding:3px 0}
+.pick38 [data-pick38=pill] .sample38>span:last-child em{display:none}
+.pick38 [data-pick38=pill] .sample38>span:first-child{color:#73ff4e;background:#72ff532e;border-radius:999px}
+@media(prefers-reduced-motion:reduce){
+ html[data-bar38=pill] body #shell28>#nav2.e24-nav::before{transition-duration:.14s!important}
+}`;
+document.head.append(style38);
+const phone38=matchMedia('(max-width:599px), (max-width:759px) and (max-height:499px)'),barKey38='kasko-phone-bar38';
+function initPhone38(){
+ const pref=lsGet(barKey38),settings=document.createElement('div');
+ const items=A('#nav2 button[data-go]:not(.wo)');
+ const label={pill:'Yuvarlak',classic:'Klasik'};
+ function choices(first){
+  const buttons=['pill','classic'].map(type=>{
+   const icons=items.map(b=>'<span>'+Q('svg',b).outerHTML+'<em>'+Q('span',b).textContent+'</em></span>').join('');
+   return '<button type="button" data-pick38="'+type+'"><strong>'+label[type]+'<i aria-hidden="true">›</i></strong><span class="sample38" aria-hidden="true">'+icons+'</span></button>'
+  }).join('');
+  return '<h2 id="'+(first?'barTitle38':'barLabel38')+'">'+(first?'Alt menünü seç':'Telefon alt menüsü')+'</h2><p>'+ (first?'İki görünümde de aynı yedi menü var.':'Görünümü değiştirmek için birini seç.')+'</p><div class="pick38">'+buttons+'</div>'
+ }
+ settings.id='barSettings38';settings.innerHTML=choices(false);$('ex24-settings').append(settings);
+ let panel,timer,decided=pref==='pill'||pref==='classic';
+ function swap(value,write){
+  root.dataset.bar38=value;
+  for(const b of A('[data-pick38]',settings)){
+   const selected=b.dataset.pick38===value;
+   b.setAttribute('aria-pressed',String(selected));
+   Q('i',b).textContent=selected?'✓':''
+  }
+  if(write){if(!decided)stopWatching();decided=true;lsSet(barKey38,value)}
+  nav()
+ }
+ function onPick(e){
+  const type=e.target.closest('[data-pick38]')?.dataset.pick38;
+  if(!type)return;
+  swap(type,true);
+  if(panel){panel.close?.();panel.remove();panel=null}
+ }
+ settings.addEventListener('click',onPick);
+ swap(decided?pref:'classic',false);
+ if(decided)return;
+ const blockers=['auth','wk','mdl','a2','ws','fsT'].map(id=>$(id)).filter(Boolean);
+ const observer=new MutationObserver(schedule);
+ function stopWatching(){
+  clearTimeout(timer);observer.disconnect();document.removeEventListener('visibilitychange',schedule);
+  phone38.removeEventListener?.('change',schedule)
+ }
+ function blocked(){
+  return !phone38.matches||document.hidden||!window.ME||document.body.classList.contains('lockd')||
+   blockers.some(el=>!el.classList.contains('hide'))||!!Q('#ex24-welcome,#notice26,#gc,#achb,#entry26,dialog[open]:not(#barPrompt38)')||
+   !!document.activeElement?.matches('input,textarea,[contenteditable=true]')
+ }
+ function schedule(){
+  clearTimeout(timer);
+  if(decided)return;
+  if(blocked()){
+   if(panel){panel.close?.();panel.remove();panel=null}
+   return
+  }
+  if(!panel)timer=setTimeout(show,650)
+ }
+ function show(){
+  if(panel||decided||blocked())return;
+  panel=document.createElement('dialog');panel.id='barPrompt38';panel.setAttribute('aria-labelledby','barTitle38');
+  panel.innerHTML=choices(true)+'<small>Daha sonra Ayarlar’dan değiştirebilirsin.</small>';
+  panel.addEventListener('click',onPick);
+  panel.addEventListener('cancel',e=>{e.preventDefault();swap('classic',true);panel.close();panel.remove();panel=null});
+  document.body.append(panel);
+  if(panel.showModal)panel.showModal();else{panel.setAttribute('open','');panel.style.zIndex='2500'}
+ }
+ for(const b of blockers)observer.observe(b,{attributes:true,attributeFilter:['class']});
+ observer.observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',schedule);phone38.addEventListener?.('change',schedule);
+ schedule()
+}
 let watcher;
 function running(){
  const clock=Q("#home2 .k20-clock");if(!clock)return;
@@ -655,22 +839,32 @@ function home(){
   const ticks=Q(".k20-ticks",dial);
 
   const glow=ticks.cloneNode(false);
-  glow.classList.add('e24-sweep','arc37');
-  // The base SVG remains still. Rotate only this short trail, about the dial's own centre.
-  const svg=(name,attrs)=>{
-   const node=document.createElementNS("http://www.w3.org/2000/svg",name);
-   for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
-   return node
+  glow.classList.add('e24-sweep','meter38');
+  // A fixed stencil preserves the native divisions; only the two strokes move.
+  const svg=(tag,attrs)=>{
+   const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+   for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+   return el
   };
-  const pivot=svg('g',{transform:'translate(150 142)'});
-  const runner=svg('g',{'class':'runner37'});
-  for(let n=0;n<7;n++){
-   const line=svg('path',{transform:`rotate(${n*2.25})`,d:`M0 -138v${n===6?9:6}`, 'stroke-linecap':'round'});
-   line.style.strokeWidth=n===6?'2.8':'2.15';
-   line.style.opacity=String(.34+n*.11);
-   runner.append(line)
+  const defs=svg('defs',{}),stencil=svg('mask',{id:'marks38',maskUnits:'userSpaceOnUse',x:0,y:0,width:300,height:98});
+  for(const [i,mark] of Array.from(ticks.children).entries()){
+   const line=svg('line',{transform:mark.getAttribute('transform'),x1:150,x2:150,y1:4,y2:i%5?12:16,stroke:'white','stroke-linecap':'round','stroke-width':i%5?2.85:3.45});
+   stencil.append(line)
   }
-  pivot.append(runner);glow.append(pivot);ticks.after(glow);
+  defs.append(stencil);glow.append(defs);
+  const arc=svg('g',{mask:'url(#marks38)'});
+  // The old moving highlight, with both ends inside the scale. No animated clipping.
+  const r=132,a=68.5*Math.PI/180,x=r*Math.sin(a),y=142-r*Math.cos(a);
+  const d='M'+(150-x)+' '+y+'a132 132 0 0 1 '+(2*x)+' 0';
+  for(const [cls,width,lead] of [['fill38',69,21],['wave38',53,18]]){
+   const p=svg('path',{d,'class':cls});
+   p.style.strokeWidth=18;
+   p.style.strokeDasharray=width+' 500';
+   p.style.setProperty('--from38',width-lead);
+   p.style.setProperty('--to38',width-2*r*a-(cls==='wave38'?0:3));
+   arc.append(p)
+  }
+  glow.append(arc);ticks.after(glow);
 
  }
  const days=Array.from({length:7},(_,i)=>plus(T,i-6)),vals=days.map(d=>minsOn(d)),base=vals[6];
@@ -685,7 +879,9 @@ function home(){
  });
 }
 function nav(){
- const bar=$("nav2"),active=Q("button.on",bar);
+ const bar=$("nav2"),pill=phone38.matches&&root.dataset.bar38==='pill';
+ let active=Q("button.on",bar);
+ if(pill&&(bar.classList.contains("sub36")||!active?.offsetWidth))active=Q('[data-go="more"]',bar);
  if(!active||!active.offsetWidth)return;
  const b=bar.style;
  b.setProperty("--x24",active.offsetLeft+"px");b.setProperty("--y24",active.offsetTop+"px");
@@ -726,7 +922,7 @@ function demo(name){
  if(name==="nav"){stage.innerHTML='<div class="e24-testnav"><i></i><span>Ödevler</span><span>Analiz</span><span>Özet</span></div>';return}
  if(name==="fill"){stage.innerHTML='<div class="ringw"><div class="e24-water"><i style="height:80%"></i></div><div class="ringt">80%</div></div>';return}
  if(name==="dial"){
-  stage.innerHTML='<div class="e24-run k20-dial">'+Q(".k20-clock .k20-ticks").outerHTML+Q(".k20-clock .e24-sweep").outerHTML+'<strong>00:27:32</strong></div>';return
+  stage.innerHTML='<div class="e24-run k20-dial">'+Q(".k20-clock .k20-ticks").outerHTML+Q(".k20-clock .e24-sweep").outerHTML.replaceAll("marks38","marksPreview38")+'<strong>00:27:32</strong></div>';return
  }
  if(name==="graph"){
    closeModal();go("plan");navSync("plan");requestAnimationFrame(()=>Q(".ky-chart")?.scrollIntoView({block:"center"}));
@@ -763,7 +959,7 @@ function init(){
  look(saved==="kehribar"?"kehribar":"mevcut",false);
  $("ex24-settings").innerHTML=themes();
  if(bar)bar.innerHTML='<span>Önizleme · Deniz</span><button data-x24="theme">Tema</button><button data-x24="demo">Animasyonlar</button>';
- home();nav();
+ home();nav();initPhone38();
  new MutationObserver(nav).observe($("nav2"),{subtree:true,attributes:true,attributeFilter:["class"]});
  window.addEventListener("resize",nav);
  if(window.ResizeObserver)new ResizeObserver(nav).observe($("nav2"));
