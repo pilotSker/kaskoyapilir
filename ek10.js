@@ -639,9 +639,10 @@ new MutationObserver(()=>{if($("ws").classList.contains('hide'))delete $("ws").d
 function doubtful(filter="open"){window.K34?.book("d",filter==="done"?"done":"all")}
 
 const style38=document.createElement("style");
-style38.textContent=`@keyframes light38{
+style38.textContent=`@keyframes intro39{from{stroke-dasharray:var(--dash39) 500}}
+@keyframes light38{
  0%{stroke-dashoffset:var(--from38)}
- 66.666667%,100%{stroke-dashoffset:var(--to38)}
+ 100%{stroke-dashoffset:var(--to38)}
 }
 html body[data-tab=plan] #shell28 #home2 .k20-clock[data-pos].e24-run .k20-dial .meter38.e24-sweep,
 #e24-stage .meter38.e24-sweep{
@@ -650,81 +651,13 @@ html body[data-tab=plan] #shell28 #home2 .k20-clock[data-pos].e24-run .k20-dial 
 }
 html body #home2 .k20-clock.e24-run .k20-ticks:not(.e24-sweep){opacity:.52}
 html body #home2 .k20-clock.e24-run .meter38 path,#e24-stage .meter38 path{
- animation:light38 3s cubic-bezier(.28,.13,.55,.96) infinite both!important
+ animation:light38 2.4s linear infinite both,intro39 1.2s steps(1,end)!important
 }
 .meter38 path.fill38{opacity:.45}
 html.sleep34 body #home2 .k20-clock.e24-run .meter38 path{animation-play-state:paused!important}
 html.clock25 body #home2 .k20-clock.e24-run .k20-dial .meter38{visibility:hidden}
 @media(prefers-reduced-motion:reduce){
  html body #home2 .k20-clock.e24-run .meter38 .fill38{opacity:.72}
-}
-/* Reuse all seven native buttons, including the original labels. */
-#barSettings38{display:none}
-@media (max-width:599px), (max-width:759px) and (max-height:499px){
- html[data-bar38=pill] body #shell28{
-  --high38:clamp(40px,12vw,46px);
-  --base38:max(4px,var(--bottom28));
-  --space38:calc(var(--high38) + var(--base38) + 22px);
-  grid-template-rows:minmax(0,1fr)
- }
- html[data-bar38=pill] body:not(.route35):not([data-tab=yz]) #shell28>.wrap{
-  padding-bottom:var(--space38);scroll-padding-bottom:var(--space38)
- }
- html[data-bar38=pill] body.route35 #shell28 #mdl.pageHost35>.sheet:not(.sheet34):not(.v23-more),
- html[data-bar38=pill] body.route35 #shell28 #mdl.pageHost35 .v23-more>.v23-menu,
- html[data-bar38=pill] body.route35 #shell28 #mdl.pageHost35 .body34{
-  padding-bottom:var(--space38)!important;scroll-padding-bottom:var(--space38)
- }
- html[data-bar38=pill]:not(.typing28):not(.kb34) body[data-tab=yz]:not(.route35) #shell28>.wrap{
-  padding-bottom:calc(var(--space38) - 4px)
- }
- html[data-bar38=pill] body #shell28>#nav2{
-  grid-area:1/1;align-self:end;z-index:30;
-  --in38:clamp(4px,calc(12vw - 34.4px),14px);
-  --pad38:clamp(9px,3vw,14px);
-  --oval38:min(74px,calc(var(--w24) + 6px));--pickH38:clamp(36px,11.2vw,44px);
-  justify-self:stretch;gap:0;width:auto;max-width:none;min-height:0;
-  margin:5px calc(var(--in38) + var(--right28)) var(--base38) calc(var(--in38) + var(--left28));
-  padding:3px var(--pad38);box-sizing:border-box;overflow:hidden;
-  background:linear-gradient(117deg,#202226,#111216);border-radius:999px;border:1px solid #ffffff20;
-  box-shadow:0 3px 9px #0002;isolation:isolate
- }
- @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  html[data-bar38=pill] body #shell28>#nav2{
-   background:linear-gradient(117deg,rgba(32,34,38,.96),rgba(17,18,22,.96));
-   -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important
-  }
- }
- html[data-bar38=pill] body #shell28>#nav2.e24-nav::before{
-  display:block!important;opacity:1!important;border-radius:999px;
-  height:var(--pickH38);width:var(--oval38);background:#72ff532e;
-  transform:translate(calc(var(--x24) + (var(--w24) - var(--oval38))/2),calc(var(--y24) + (var(--h24) - var(--pickH38))/2));
-  transition:transform .28s cubic-bezier(.22,.78,.21,1)!important
- }
- html[data-bar38=pill] body #shell28>#nav2.e24-nav button:not(.wo){
-  flex:1 1 0%!important;padding:0!important;margin:0!important;min-width:0;border:0!important;height:calc(var(--high38) + 4px);min-height:44px;flex-direction:column;gap:2px;
-  border-radius:999px;box-shadow:none!important;align-items:center;justify-content:center;
-  background:transparent!important;color:#f8f9fb!important;transition:color .18s ease
- }
- html[data-bar38=pill] body #shell28>#nav2.e24-nav button:not(.wo)>span:not(.rip){
-  position:static;display:block;white-space:nowrap;line-height:1.12;font-size:clamp(6.8px,2.44vw,10.5px)!important;
-  font-weight:550;letter-spacing:-.024em;text-align:center;max-width:none!important;color:inherit;overflow:visible;padding:0;margin:0; -webkit-text-size-adjust:100%
- }
- html[data-bar38=pill] body #shell28>#nav2.e24-nav button[data-go=more]:not(.wo)>span:not(.rip){
-  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
- }
- html[data-bar38=pill] body #shell28>#nav2.e24-nav button:not(.wo)>svg{
-  width:clamp(16px,5.6vw,21px)!important;height:clamp(16px,5.6vw,21px)!important;
-  margin:0!important;color:inherit!important;stroke-width:2;transition:transform .18s ease;transform:scale(1)
- }
- html[data-bar38=pill] body #shell28>#nav2.e24-nav:not(.sub36) button.on:not(.wo),
- html[data-bar38=pill] body #shell28>#nav2.e24-nav.sub36 button[data-go=more]{
-  color:#80ff61!important;background:transparent!important;box-shadow:none!important
- }
- html[data-bar38=pill] body #shell28>#nav2.e24-nav button[data-go=more]:not(.wo)>svg{width:22px!important;height:22px!important}
- html[data-bar38=pill] body #shell28>#nav2.e24-nav button:not(.wo):active>svg{transform:scale(.87)}
- html[data-bar38=pill] body #shell28>#nav2 button:focus-visible{outline:2px solid #8af971;outline-offset:-3px}
- #barSettings38{display:block;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 }
 #barPrompt38{
  position:fixed;margin:auto;box-sizing:border-box;inset:0;overflow:auto;
@@ -756,6 +689,7 @@ html.clock25 body #home2 .k20-clock.e24-run .k20-dial .meter38{visibility:hidden
 }`;
 document.head.append(style38);
 const phone38=matchMedia('(max-width:599px), (max-width:759px) and (max-height:499px)'),barKey38='kasko-phone-bar38';
+if(root.dataset.bar38==="pill"&&phone38.matches)nav();
 function initPhone38(){
  const pref=lsGet(barKey38),settings=document.createElement('div');
  const items=A('#nav2 button[data-go]:not(.wo)');
@@ -786,6 +720,7 @@ function initPhone38(){
   if(panel){panel.close?.();panel.remove();panel=null}
  }
  settings.addEventListener('click',onPick);
+ phone38.addEventListener?.('change',()=>{settings.innerHTML=choices(false);swap(root.dataset.bar38||'classic',false)});
  swap(decided?pref:'classic',false);
  if(decided)return;
  const blockers=['auth','wk','mdl','a2','ws','fsT'].map(id=>$(id)).filter(Boolean);
@@ -859,9 +794,10 @@ function home(){
   for(const [cls,width,lead] of [['fill38',69,21],['wave38',53,18]]){
    const p=svg('path',{d,'class':cls});
    p.style.strokeWidth=18;
-   p.style.strokeDasharray=width+' 500';
+   const length=2*r*a;
+   p.style.strokeDasharray=width+' '+(length-width);p.style.setProperty('--dash39',width);
    p.style.setProperty('--from38',width-lead);
-   p.style.setProperty('--to38',width-2*r*a-(cls==='wave38'?0:3));
+   p.style.setProperty('--to38',width-lead-length);
    arc.append(p)
   }
   glow.append(arc);ticks.after(glow);
@@ -883,9 +819,10 @@ function nav(){
  let active=Q("button.on",bar);
  if(pill&&(bar.classList.contains("sub36")||!active?.offsetWidth))active=Q('[data-go="more"]',bar);
  if(!active||!active.offsetWidth)return;
- const b=bar.style;
- b.setProperty("--x24",active.offsetLeft+"px");b.setProperty("--y24",active.offsetTop+"px");
- b.setProperty("--w24",active.offsetWidth+"px");b.setProperty("--h24",active.offsetHeight+"px");
+ const b=bar.style,box=pill?bar.getBoundingClientRect():null,item=pill?active.getBoundingClientRect():null;
+ b.setProperty("--x24",(pill?item.left-box.left-parseFloat(getComputedStyle(bar).borderLeftWidth):active.offsetLeft)+"px");
+ b.setProperty("--y24",(pill?item.top-box.top-parseFloat(getComputedStyle(bar).borderTopWidth):active.offsetTop)+"px");
+ b.setProperty("--w24",(pill?item.width:active.offsetWidth)+"px");b.setProperty("--h24",(pill?item.height:active.offsetHeight)+"px");
  if(!bar.classList.contains("e24-nav"))bar.classList.add("e24-nav")
 }
 function frame(l){return `<div class="e24-frame">${Array.from({length:4},(_,i)=>`<div style="--i:${i}">${Study.frame(ME||"K",S.cfg.av||{},80,l)}</div>`).join("")}</div>`}
@@ -1647,7 +1584,7 @@ window.askAI34=(text,ctx,form)=>send(text,ctx,form);
   if(document.scrollingElement)document.scrollingElement.scrollTop=0;
  }
  nav.addEventListener("click",e=>{
-  if(e.target.closest('[data-go="ozet"]')){reset();requestAnimationFrame(reset)}
+  if(e.target.closest('[data-go="ozet"],[data-m="goto"][data-t="ozet"]')){reset();requestAnimationFrame(reset)}
  });
  new MutationObserver(()=>{
   const sheet=mdl.querySelector(".sheet.v23-wide");if(!sheet)return;
@@ -1955,6 +1892,12 @@ window.K34.book=book;
   if(doubt){q('span',doubt).textContent="Soru defteri";doubt.title="Şüpheli doğrular ve hatalı sorular"}
   find('[data-k=hata]')?.remove();
   const anchor=find('[data-x24=month]');
+  if(window.phoneNav39?.matches){
+   chat.remove();
+   find('[data-t=ozet]')?.remove();
+   chat=document.createElement('button');chat.className='mi';chat.dataset.m='goto';chat.dataset.t='ozet';
+   chat.innerHTML=ic('doc',22)+'<span>Özet</span>'+ic('chev',16)
+  }
   if(anchor)anchor.after(chat);else grid.prepend(chat);
   for(const [i,b] of Array.from(grid.children).entries()){
    b.classList.remove('menu25-left2','menu25-left3','menu25-left4');b.style.setProperty("--i",i)
@@ -1963,18 +1906,29 @@ window.K34.book=book;
  const syncMenu=()=>more?.setAttribute("aria-expanded",String(!!q("#mdl:not(.hide) .v23-more")));
  new MutationObserver(syncMenu).observe($("mdl"),{childList:true,attributes:true,attributeFilter:["class"]});syncMenu();
  const vp=window.visualViewport;
- let raf=0;
+ let raf=0,unfocusedHeight=0,layoutWidth=0;
  function layout(){
-  raf=0;const a=document.activeElement,h=Math.round(vp&&vp.scale<=1.05?vp.height:innerHeight);
-  const top=vp&&vp.scale<=1.05?Math.round(vp.offsetTop):0;
+  raf=0;
+  if(vp&&vp.scale>1.05)return;
+  const a=document.activeElement,h=Math.round(vp?.height||innerHeight);
+  if(h<1)return;
+  if(layoutWidth!==innerWidth){layoutWidth=innerWidth;unfocusedHeight=h}
+  const top=Math.max(0,Math.round(vp?.offsetTop||0));
   const typing=a?.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=file]),[contenteditable=true]');
-  const kb=typing&&innerHeight-h>85;
+  const chat=document.body.dataset.tab==='yz'&&!document.body.classList.contains('route35');
+  if(!typing&&Math.abs(innerHeight-h)<85)unfocusedHeight=h;
+  const kb=typing&&(innerHeight-h>85||chat&&unfocusedHeight-h>110);
   if(!kb&&h>0&&(!vp||vp.scale<=1.05)){
    const size=Math.max(1,Math.floor(Math.min(innerHeight,vp?.height||innerHeight)))+"px";
    if(root.style.getPropertyValue("--screen37")!==size)root.style.setProperty("--screen37",size)
   }
-  root.style.setProperty('--vh34',h+"px");root.style.setProperty('--top34',top+'px');
+  root.style.setProperty('--vh34',h+"px");root.style.setProperty('--top34',(kb||innerHeight-h>85?top:0)+'px');
   root.classList.toggle('kb34',!!kb);
+  if(chat){
+   const panel=document.querySelector('#shell28>.wrap');
+   if(panel?.scrollTop)panel.scrollTop=0;
+   const shell=$('shell28');if(shell?.scrollTop)shell.scrollTop=0;
+  }
   if(typing&&a.id!=='yzQ'){
    const s=a.closest(".body34,.sheet,.wrap");if(!s)return;
    const r=a.getBoundingClientRect(),v=s.getBoundingClientRect();
@@ -1987,7 +1941,7 @@ window.K34.book=book;
  for(const t of [vp,window])t?.addEventListener('resize',adjust,{passive:true});
  vp?.addEventListener('scroll',adjust,{passive:true});
  for(const event of ['pageshow','orientationchange'])window.addEventListener(event,()=>{adjust();setTimeout(adjust,330)},{passive:true});
- for(const k of ['focusin','focusout'])document.addEventListener(k,()=>{adjust();setTimeout(adjust,330)});
+ for(const k of ['focusin','focusout'])document.addEventListener(k,()=>{adjust();setTimeout(adjust,110);setTimeout(adjust,390)});
  document.addEventListener('input',e=>{if(e.target.matches('textarea'))adjust()});adjust();
  // Keep the same reading position across synchronous home and list redraws.
  function preserve(name){
