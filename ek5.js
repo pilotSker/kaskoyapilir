@@ -26,10 +26,14 @@ var st=document.createElement("style");st.textContent=[
 
 /* başarım bildirimi: ismi ve açıklamasıyla ekranda görünür */
 function busy(){return["a2","wk","ws","auth"].some(function(id){var e=$(id);return e&&!e.classList.contains("hide")})}
-function achBanner(names){var n=0;(function go(){if(busy()&&n++<40)return setTimeout(go,1500);
- var l=achList(),parts=String(names).split(", "),html=parts.map(function(nm){var a=l.filter(function(x){return x[1]===nm})[0];return'<div class="an">'+esc(nm)+'</div>'+(a?'<small>'+esc(a[2])+'</small>':'')}).join("");
- var old=$("achb");if(old)old.remove();var d=document.createElement("div");d.id="achb";d.innerHTML='<div class="ai">'+ic("trophy",22)+'</div><div><b>Başarım açıldı</b>'+html+'</div>';d.onclick=function(){d.classList.remove("on");setTimeout(function(){d.remove()},500);try{mBadges()}catch(e){}};document.body.appendChild(d);
- requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add("on")})});setTimeout(function(){if(d.parentNode){d.classList.remove("on");setTimeout(function(){d.remove()},500)}},8000)})()}
+function achBanner(names){
+ const titles=String(names).split(", "),first=achList().find(a=>a[1]===titles[0]),d=document.createElement("aside");
+ $('achb')?.remove();d.id='achb';d.className='award41';d.setAttribute('role','status');
+ d.innerHTML='<button class="awardBody41" type="button"><span class="medal41">'+ic('trophy',24)+'</span><span><small>Başarım açıldı</small><strong>'+esc(titles[0])+'</strong><span>'+esc(titles.length>1?("+"+(titles.length-1)+" başarım daha"):first?.[2]||"Başarımlarına göz at")+'</span></span></button><button type="button" aria-label="Kapat" class="awardClose41">×</button>';
+ const close=()=>d.remove();
+ d.querySelector('.awardClose41').onclick=close;d.querySelector('.awardBody41').onclick=()=>{close();mBadges()};
+ document.body.append(d);setTimeout(close,4800)
+}
 UI28.banner=achBanner;
 
 /* barlar: sekmeye girince yalnızca bir kez, sonraki otomatik yenilemelerde tekrar etmez */
@@ -66,7 +70,7 @@ function renderModern(){var h='<div class="bm">'+bmHead();
    h+='<div class="bm-pod">'+[1,0,2].map(function(i){var x=top[i];if(!x)return'<div></div>';return'<div class="bm-p p'+(i+1)+'"><span class="bm-rk">'+(i+1)+'</span>'+Study.frame(x.u,x.av,i===0?72:56)+'<div class="pn">'+esc(x.u)+(x.u===ME?" (sen)":"")+'</div><div class="bm-v">'+bmFmt(x)+'</div>'+(x.u!==ME?'<button class="ghost sm" data-act="poke:'+esc(x.u)+'">Dürt</button>':'')+'</div>'}).join("")+'</div>';
    h+=l.slice(3).map(function(x,j){var p=Math.round((Number(x[key])||0)/mx*100);return'<div class="bm-r'+(x.u===ME?" me":"")+'"><span class="bm-rn">'+(j+4)+'</span>'+Study.frame(x.u,x.av,40)+'<div class="bm-rm"><div class="pn">'+esc(x.u)+(x.u===ME?" (sen)":"")+'</div><div class="bm-bar"><i style="width:'+p+'%"></i></div></div><span class="bm-rv">'+bmFmt(x)+'</span>'+(x.u!==ME?'<button class="ghost sm" data-act="poke:'+esc(x.u)+'">Dürt</button>':'')+'</div>'}).join("")}}
  h+=bmProfile()+FocusUI.showcase()+'</div>';$("siraOut").innerHTML=h}
-var _rbN=renderBoard;renderBoard=function(){if((S.cfg.boardStyle||"modern")==="classic"){_rbN();var o=$("siraOut");if(o)o.insertAdjacentHTML("beforeend",'<div class="row" style="margin-top:12px"><button class="ghost sm" data-act="bstyle">Yeni görünüme geç</button></div>'+FocusUI.showcase());return}renderModern();try{(window.__decor||function(){})()}catch(e){}};
+var _rbN=renderBoard;renderBoard=function(){const old41=window.YKS41?.beforeRank();try{if((S.cfg.boardStyle||"modern")==="classic"){_rbN();var o=$("siraOut");if(o)o.insertAdjacentHTML("beforeend",'<div class="row" style="margin-top:12px"><button class="ghost sm" data-act="bstyle">Yeni görünüme geç</button></div>'+FocusUI.showcase());return}renderModern();try{(window.__decor||function(){})()}catch(e){}}finally{window.YKS41?.afterRank(old41)}};
 document.addEventListener("click",function(e){if(e.target.closest('[data-act="bstyle"]')){S.cfg.boardStyle=(S.cfg.boardStyle==="classic")?"modern":"classic";save();renderBoard()}});
 
 /* tema rengini sık kontrol et (gece/gündüz geçişi) */

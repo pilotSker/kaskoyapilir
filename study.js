@@ -312,7 +312,7 @@ let trendSkip=0;
     const height=v=>!has?14:hi===lo?43:76-(v-lo)*62/(hi-lo);
     const points=nets.map((v,i)=>({x:n===1?50:6+i*88/(n-1), y:height(v)}));
     const path=examCurve(points,nets);
-    return `<div class="card ky-trend">
+    return `<div class="card ky-trend" data-last41="${esc(String(exams.at(-1)?.id||''))}">
       <div class="ky-trend-head"><b>Deneme gelişimi</b><small>${esc(type)}</small>
         ${n>1?`<span class="ky-delta">${delta>0?"+":""}${netText(delta)} net</span>`:""}</div>
       ${switcher}

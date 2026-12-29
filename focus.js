@@ -91,19 +91,30 @@ function editor(){
 function showUser(n){
  const user=BD.u?.find(r=>r.u===n);if(!user)return;
  const badges=Array.isArray(user.av?.showcase)?user.av.showcase.filter(k=>Object.prototype.hasOwnProperty.call(catalog,k)).slice(0,4):[];
- openModal(`<div class="k20-head"><h2>Profil vitrini</h2><button class="ghost sm" data-m="close">Kapat</button></div><div class="k20-person">${Study.frame(n,user.av,48)}<div><b>${safe(n)}</b><small>${user.av?.level?'Seviye '+Number(user.av.level):'Sıralama'}</small></div></div>${badges.length?medals(badges):'<small>Henüz sergilenen rozet yok.</small>'}`)
+ const label={today:"Bugün",yday:"Dün",week:"Bu hafta",w5:"Son 5 hafta",m1:"Son 1 ay",all:"Tüm zamanlar"}[BD.p]||"Seçilen dönem";
+ const span=bprange(BD.p);
+ const period=BD.p==='all'||BD.p==='today'||BD.p==='yday'?label:fd(span.from)+' – '+fd(span.to);
+ openModal(`<div class="k20-head"><h2>${safe(n)}</h2><button type="button" data-m="close" class="ghost sm">Kapat</button></div>
+  <div class="friend41"><small>${safe(period)}</small>
+   <div class="compare41"><div><small>Çalışma süresi</small>${fmtMin(Math.max(0,+user.min||0))}</div><div><small>Çözülen soru</small>${nice(Math.max(0,+user.q||0))}</div></div>
+   <h3>Başarımlar</h3>${badges.length?medals(badges):'<small>Vitrinde henüz başarım yok.</small>'}
+  </div>`)
 }
 function init(){
+ document.addEventListener('keydown',ev=>{
+  if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches('#siraOut [data-profile41] [role=button]')){ev.preventDefault();ev.target.click()}
+ });
  document.addEventListener('visibilitychange',syncTick);
  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('fsT').classList.contains('hide'))fsClose()});
  new MutationObserver(syncTick).observe(document.body,{attributes:true,attributeFilter:['data-tab']});
  $('fsSubj').onchange=()=>{T2.subj=$('fsSubj').value;if($('tmSubj'))$('tmSubj').value=T2.subj;tmPersist()};
  $('home2').addEventListener('change',ev=>{if(ev.target.id==='k20-period'&&periods.includes(ev.target.value)){HP=ev.target.value;$('k20-panel').innerHTML=stats()}});
  document.addEventListener('click',ev=>{
-  const person=ev.target.closest('.bm-p .pn,.bm-r .pn,.bm-p .ky-frame,.bm-r .ky-frame');
-  if(person){
-   const nm=person.closest('.bm-p,.bm-r')?.querySelector('.pn')?.textContent.replace(/ \(sen\)$/,'');
-   if(nm===ME)$('k20-vitrine')?.scrollIntoView({block:'center'});else showUser(nm);return
+  const person=ev.target.closest('#siraOut [data-profile41]');
+  if(person&&!ev.target.closest("button,[data-act],a")){
+   const nm=person.dataset.profile41;
+   if(nm===ME)$('k20-vitrine')?.scrollIntoView({block:'center'});else showUser(nm);
+   return
   }
   const b=ev.target.closest('[data-k20]');if(!b)return;
   const [action,k]=b.dataset.k20.split(':');

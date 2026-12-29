@@ -114,7 +114,7 @@ function mainPost_(e) {
       case 'ann_post': return out_(annPost_(req));
       case 'ann_del': return out_(annDel_(req));
       case 'admin_avatar': return out_(adminAvatar_(req));
-      case 'admin_setpw': case 'admin_kick': case 'admin_wipe': case 'admin_del': case 'admin_create': return out_(adminAct_(req));
+      case 'admin_status': case 'admin_setpw': case 'admin_kick': case 'admin_wipe': case 'admin_del': case 'admin_create': return out_(adminAct_(req));
       default: if (typeof extraAction_ === 'function') return out_(extraAction_(req)); return out_({ ok: false, error: 'Bilinmeyen işlem' });
     }
   } catch (err) {
@@ -183,6 +183,7 @@ function login_(req) {
 
 function withData_(s) {
   const l = load_({ token: s.token });
+  s.status42 = l.status42;
   s.data = l.data;
   s.t = l.t;
   return s;
@@ -231,8 +232,9 @@ function load_(req) {
   const u = auth_(req.token);
   if (!u) return { ok: false, auth: false, error: 'Oturum yok' };
   const r = rows_(dataSheet_(), 4).filter(x => String(x[0]) === u).sort((a, b) => Number(a[2]) - Number(b[2]));
-  if (!r.length) return { ok: true, data: null, t: 0, username: u };
-  return { ok: true, data: r.map(x => String(x[3])).join(''), t: Number(r[0][1]), username: u };
+  const status42 = personalStatus42_(u);
+  if (!r.length) return { ok: true, status42: status42, data: null, t: 0, username: u };
+  return { ok: true, status42: status42, data: r.map(x => String(x[3])).join(''), t: Number(r[0][1]), username: u };
 }
 
 function save_(req) {
@@ -379,7 +381,7 @@ function annList_(req) {
   const items = rows_(annSheet_(), 5).filter(r => Number(r[4]) > now)
     .map(r => ({ id: String(r[0]), u: String(r[1]), t: String(r[2]), exp: Number(r[4]) }))
     .sort((a, b) => b.exp - a.exp).slice(0, 5);
-  return { ok: true, items: items, ach: JSON.parse(PropertiesService.getScriptProperties().getProperty('ach') || '{}'), morning: getMorning_() };
+  return { ok: true, username: u, status42: personalStatus42_(u), items: items, ach: JSON.parse(PropertiesService.getScriptProperties().getProperty('ach') || '{}'), morning: getMorning_() };
 }
 
 function annPost_(req) {
@@ -659,6 +661,11 @@ function wipeUser_(u) {
   });
 }
 
+function personalStatus42_(user,props) {
+  const key='status42_'+user;
+  return (props ? props[key] : PropertiesService.getScriptProperties().getProperty(key)) || '';
+}
+
 function adminAct_(req) {
   const g = adminGate_(req);
   if (g) return g;
@@ -676,6 +683,13 @@ function adminAct_(req) {
     return { ok: true };
   }
   if (idx < 0) return { ok: false, error: 'Kullanıcı bulunamadı' };
+  if (req.action === 'admin_status') {
+    if (typeof req.value !== 'string' || req.value.length > 80) return { ok: false, error: 'En fazla 80 karakter yazabilirsin.' };
+    const value=req.value.replace(/[\u0000-\u001f\u007f]+/g,' ').trim();
+    const p=PropertiesService.getScriptProperties(), key='status42_'+u;
+    if(value) p.setProperty(key,value); else p.deleteProperty(key);
+    return {ok:true, status42:value};
+  }
   if (req.action === 'admin_setpw') {
     const p = String(req.newpw || '');
     if (p.length < 6) return { ok: false, error: 'Şifre en az 6 karakter olmalı' };
@@ -686,7 +700,7 @@ function adminAct_(req) {
   }
   if (req.action === 'admin_kick') { sessions(); return { ok: true }; }
   if (req.action === 'admin_wipe') { wipeUser_(u); return { ok: true }; }
-  if (req.action === 'admin_del') { sessions(); wipeUser_(u); us.deleteRow(idx + 2); return { ok: true }; }
+  if (req.action === 'admin_del') { sessions(); wipeUser_(u); PropertiesService.getScriptProperties().deleteProperty('status42_'+u); us.deleteRow(idx + 2); return { ok: true }; }
   return { ok: false, error: 'Bilinmeyen işlem' };
 }
 
@@ -735,6 +749,8 @@ function admin_(req) {
       tasks: tasks.slice(0, 300), sorular: sorular.slice(0, 300), sureler: sureler.slice(0, 300), deneme: deneme, rut: rut,
       c31: (d.sayac && d.sayac.a) || 0, c2: (d.sayac && d.sayac.b) || 0 };
   });
+  const props42=PropertiesService.getScriptProperties().getProperties();
+  users.forEach(row=>{ row.status42=personalStatus42_(row.u,props42); });
   return { ok: true, users: users };
 }
 

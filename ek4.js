@@ -37,9 +37,37 @@ if(typeof goalConfetti==="function"){var _gc=goalConfetti;goalConfetti=function(
   const key=String(window.ME||"").trim().toLocaleLowerCase("tr-TR");
   const box=el("status32");
   box.hidden=!key;
-  box.innerHTML="Medeni hâl · <b>"+(key==="talhagormez"||key==="eymen3169"?"Sevgili":"Bekâr")+"</b>";
+  const bold=document.createElement('b');
+  bold.textContent=lsGet("kasko-status42-"+key)||fallback42(key);
+  box.replaceChildren(document.createTextNode("Medeni hâl · "),bold)
  }
- user();new MutationObserver(user).observe(el("auth"),{attributes:true,attributeFilter:["class"]});
+ function fallback42(key){return key==="talhagormez"||key==="eymen3169"?"Sevgili":"Bekâr"}
+ window.updateStatus42=function(account,value){
+  const key=String(account).trim().toLowerCase();
+  lsSet("kasko-status42-"+key,value);
+  if(key===String(window.ME||"").trim().toLowerCase())user()
+ };
+ window.statusEditor42=function(x){
+  const missing=typeof x.status42!=="string";
+  return '<div class="card statusEdit42"><label for="statusText42">Medeni hâl</label><div class="row"><input id="statusText42" type="text" maxlength="80" autocomplete="off" placeholder="'+fallback42(x.u)+'" value="'+esc(x.status42||'')+'"'+(missing?' disabled':'')+'><button type="button" id="statusSave42" class="sm"'+(missing?' disabled':'')+'>Kaydet</button></div><small role="status">'+(missing?'Sunucuda güncel appscript.js henüz etkin değil.':'Boş kaydedersen varsayılan değer geri gelir.')+'</small></div>'
+ };
+ document.addEventListener("click",async e=>{
+  const btn=e.target.closest("#statusSave42");
+  if(!btn||btn.disabled)return;
+  const x=AD.u?.find(row=>row.u===AD.view),input=el("statusText42");
+  if(!x||!input)return;
+  const note=btn.parentElement.nextElementSibling;
+  btn.disabled=input.disabled=true;note.textContent="Kaydediliyor…";
+  try{
+   const res=await api('admin_status',{pw:AD.pw,user:x.u,value:input.value.trim()});
+   if(!res.ok||typeof res.status42!=="string")throw Error(res.error||"Kaydedilemedi.");
+   x.status42=input.value=res.status42;
+   window.updateStatus42(x.u,res.status42);
+   note.textContent="Kaydedildi · "+(res.status42||fallback42(x.u))
+  }catch(err){note.textContent=err.message||"Kaydedilemedi."}
+  finally{btn.disabled=input.disabled=false}
+ });
+  user();new MutationObserver(user).observe(el("auth"),{attributes:true,attributeFilter:["class"]});
  const oldAccount=window.renderAcc;
  window.renderAcc=function(...args){const result=oldAccount.apply(this,args);user();return result};
  const persist=window.tmPersist;
@@ -50,7 +78,7 @@ if(typeof goalConfetti==="function"){var _gc=goalConfetti;goalConfetti=function(
   if(!raw||observed===raw)return;
   try{
    const s=JSON.parse(raw);
-   if(!Number.isFinite(s.el)||s.el<0||typeof s.run!=="boolean"||(s.run&&!(s.t0>0)))return;
+   if((s.owner&&s.owner!==(ME||lsGet("yks-user")))||!Number.isFinite(s.el)||s.el<0||typeof s.run!=="boolean"||(s.run&&!(s.t0>0)))return;
    Object.assign(T2,{run:s.run,t0:s.t0||0,el:s.el,subj:s.subj||"Genel çalışma",sd:s.sd,st:s.st,spans:s.spans||[]});
    observed=raw;syncInputs();tmLabel();tmTick()
   }catch{}
@@ -60,6 +88,18 @@ if(typeof goalConfetti==="function"){var _gc=goalConfetti;goalConfetti=function(
   if(T2.run||T2.el>0)return;
   T2.subj="Genel çalışma";T2.st=0;T2.sd="";syncInputs();tmPersist()
  }
+ let clockOwner42=window.ME||lsGet("yks-user")||"";
+ window.restoreClockOwner42=function(account){
+  if(!account||clockOwner42===account)return;
+  clockOwner42=account;
+  let draft;
+  try{draft=JSON.parse(lsGet("yks-clock42-"+account)||"null")}catch{}
+  Object.assign(T2,{run:false,t0:0,el:0,subj:"Genel çalışma",sd:"",st:0,spans:[]});
+  if(draft?.owner===account&&Number.isFinite(draft.el)&&draft.el>=0&&(!draft.run||draft.t0>0)){
+   Object.assign(T2,{run:!!draft.run,t0:draft.t0||0,el:draft.el,subj:draft.subj||"Genel çalışma",sd:draft.sd,st:draft.st,spans:draft.spans||[]})
+  }
+  tmPersist();syncInputs();tmLabel();tmTick()
+ };
  if(!T2.run&&!T2.el)defaultSubject();
  for(const fn of ["tmSave","tmReset"]){
   const original=window[fn];window[fn]=function(...args){const x=original.apply(this,args);defaultSubject();return x}
@@ -69,6 +109,8 @@ if(typeof goalConfetti==="function"){var _gc=goalConfetti;goalConfetti=function(
   if(T2.run||T2.el)tmPersist()
  }
  window.addEventListener("storage",e=>{if(e.key==="yks-timer")restoreTimer()});
+ // The clock is timestamp-based. Keep a local checkpoint, never add partial time to totals.
+ setInterval(()=>{if(T2.run&&!document.hidden)protectClock()},30000);
  window.addEventListener("pagehide",protectClock);
  window.addEventListener("pageshow",()=>{restoreTimer();tmTick()});
  document.addEventListener("visibilitychange",()=>{

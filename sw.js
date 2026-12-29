@@ -1,4 +1,4 @@
-const CACHE="kasko-v32", STAGING="kasko-v32-stage";
+const CACHE="kasko-v42", STAGING="kasko-v42-stage";
 const CORE=["./","./index.html","./study.css","./focus.js","./reader.js","./learn.js","./study.js","./icon-180.png","./icon.svg","./logo.jpg",
  ...Array.from({length:10},(_,i)=>'./ek'+(i?i+1:'')+'.js')];
 const assets=CORE.filter(x=>/\.(css|js)$/.test(x));

@@ -221,7 +221,7 @@ const Learn=(()=>{
     const sc=readScore(s);
     if(!sc)return toast("Doğru ve yanlış sayılarını kontrol et.");
     S.denemeler.push({id,type:s.type,date:s.date,name:s.name,sc,konular:[]});
-    archive(s);renderDList();renderHome();renderAnaliz();examReport(s,true);
+    window.YKS41?.examSaved(S.denemeler.at(-1));archive(s);renderDList();renderHome();renderAnaliz();examReport(s,true);
     toast("Deneme kaydedildi");
   }
   function refreshExam(){

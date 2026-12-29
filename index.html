@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head><script>try{if(localStorage.getItem("kasko-phone-bar38")==="pill")document.documentElement.dataset.bar38="pill";document.documentElement.dataset.look=localStorage.getItem("kasko-look24")==="kehribar"?"kehribar":"mevcut"}catch(e){}</script>
+<head><script>document.documentElement.dataset.bar38="pill";try{if(localStorage.getItem("kasko-bottom-bar40")==="classic")document.documentElement.dataset.bar38="classic";document.documentElement.dataset.look=localStorage.getItem("kasko-look24")==="kehribar"?"kehribar":"mevcut"}catch(e){}</script>
 <meta charset="utf-8">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://script.google.com"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="KASKO"><meta name="theme-color" content="#000000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -302,7 +302,7 @@ html,body,button,input,select,textarea,a,label,.task,.card{touch-action:manipula
 <link rel="stylesheet" href="study.css">
 <style id="bar39">/* Reuse all seven native buttons, including the original labels. */
 #barSettings38{display:none}
-@media (max-width:599px), (max-width:759px) and (max-height:499px){
+@media (max-width:759px), (orientation:portrait){
  html[data-bar38=pill] body #shell28{
   --high38:clamp(40px,12vw,46px);
   --base38:max(4px,var(--bottom28));
@@ -389,6 +389,14 @@ html,body,button,input,select,textarea,a,label,.task,.card{touch-action:manipula
  }
  html[data-bar38=pill] body #shell28>#nav2 button:focus-visible{outline:2px solid #8af971;outline-offset:-3px}
  #barSettings38{display:block;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+}
+@media screen and (min-width:600px) and (orientation:portrait){
+ html[data-bar38=pill] body #shell28>#nav2{
+  justify-self:center;width:min(78vw,540px);max-width:calc(100% - 32px - var(--left28) - var(--right28));
+  --base38:max(12px,var(--bottom28));margin-inline:0
+ }
+ html[data-bar38=pill] body #shell28{--base38:max(12px,var(--bottom28))}
+ #barSettings38 .pick38{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 @media screen and (max-width:759px), screen and (orientation:portrait){
@@ -604,7 +612,16 @@ html,body,button,input,select,textarea,a,label,.task,.card{touch-action:manipula
 var KEY="odev-planlayici-v1";
 var S={tasks:[],logs:[],denemeler:[],goal:120};
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object")S=Object.assign(S,p)}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.scheduleSync)scheduleSync()}
+function save(){try{
+ if(ME&&!quiet){
+  savingRevision42=(savingRevision42||0)+1;
+  const pending=pending42();
+  if(pending.length){
+   const left=pending.filter(x=>S.logs.some(y=>y.sid42===x.sid42)||!tracked42.has(x.sid42));
+   if(left.length!==pending.length)putPending42(left)
+  }
+ }
+ localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.scheduleSync)scheduleSync()}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function iso(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
@@ -1042,21 +1059,88 @@ function setDirty(v){if(v)lsSet("yks-dirty","1");else lsDel("yks-dirty")}
 async function api(action,extra){
  var body=Object.assign({action:action,token:getToken()},extra||{});
  var r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
- var tx=await r.text();try{return JSON.parse(tx)}catch(x){var er=new Error("notjson");er.notjson=true;throw er}}
+ var tx=await r.text();try{var result=JSON.parse(tx);
+ if(result&&result.ok&&result.username&&typeof result.status42==="string"&&window.updateStatus42)window.updateStatus42(result.username,result.status42);
+ return result}catch(x){var er=new Error("notjson");er.notjson=true;throw er}}
 function renderAcc(){$("acInfo").innerHTML=ME?'Giriş yapılan hesap: <b>'+esc(ME)+'</b><br><small style="color:var(--mut)">Veriler Google E-Tablonda bu hesaba kaydedilir. Aynı hesapla başka cihazdan girince aynı verileri görürsün.</small>':""}
+// Save a completed session separately until the server acknowledges that exact session.
+var savingRevision42=0,tracked42=new Set();
+function pendingKey42(){return "yks-unsent42-"+ME}
+function pending42(){
+ if(!ME)return [];
+ try{const list=JSON.parse(lsGet(pendingKey42())||"[]");return Array.isArray(list)?list.filter(x=>x&&x.sid42&&x.sec>0):[]}catch{return []}
+}
+function putPending42(list){
+ if(!ME)return;
+ if(!list.length){lsDel(pendingKey42());return}
+ const raw=JSON.stringify(list);lsSet(pendingKey42(),raw);
+ return lsGet(pendingKey42())===raw
+}
+function mergeSessions42(target){
+ const logs=target.logs||(target.logs=[]);
+ const ids=new Set(logs.map(x=>x.sid42));let changed=false;
+ for(const log of pending42()){
+  if(ids.has(log.sid42))continue;
+  logs.push(log);ids.add(log.sid42);changed=true
+ }
+ return changed
+}
+function restorePending42(){
+ for(const entry of pending42())tracked42.add(entry.sid42);
+ if(!mergeSessions42(S))return;
+ lsSet(KEY,JSON.stringify(S));setDirty(true)
+}
+function rememberSession42(entry){
+ tracked42.add(entry.sid42);
+ const list=pending42();
+ if(!list.some(x=>x.sid42===entry.sid42))list.push(entry);
+ const journal=putPending42(list);
+ if(!S.logs.some(x=>x.sid42===entry.sid42))S.logs.push(entry);
+ const data=JSON.stringify(S);lsSet(KEY,data);
+ if(lsGet(KEY)!==data&&!journal){
+  S.logs=S.logs.filter(x=>x!==entry);
+  alert("Cihazda yeterli alan yok. Sayacın sıfırlanmadı. Yer açıp yeniden kaydet.");return false
+ }
+ return true
+}
 async function push(exp){
  if(!getToken()||!ME)return;
  if(pushing){scheduleSync();return}
- pushing=true;
- try{var r=await api("save",{data:JSON.stringify(S),export:!!exp,base:Number(lsGet("yks-lastsync")||0)});
-  if(r.ok){lsSet("yks-lastsync",String(r.t));setDirty(false);syMsg("Eşitlendi  "+new Date().toLocaleString("tr-TR"))}
-  else if(r.conflict){applyServer(r);toast("Başka cihazdaki değişiklikler yüklendi. Son değişikliğini tekrar yapman gerekebilir.")}else if(r.auth===false){showAuth("Oturum süresi doldu, tekrar giriş yap.")}
-  else syMsg("Eşitlenemedi: "+(r.error||"bilinmeyen hata"))}
- catch(e){syMsg("Çevrim dışısın. Değişikliklerin bu cihazda kayıtlı. Bağlanınca eşitlenecek.")}
- pushing=false}
+ clearTimeout(syT);pushing=true;
+ const who=ME,token=getToken(),revision=savingRevision42,base=Number(lsGet("yks-lastsync")||0);
+ try{
+  restorePending42();
+  const data=JSON.stringify(S),sent=new Set(S.logs.map(l=>l.sid42).filter(Boolean));
+  const r=await api("save",{data,export:!!exp,base});
+  if(ME!==who||getToken()!==token)return;
+  if(r.ok){
+   putPending42(pending42().filter(x=>!sent.has(x.sid42)));
+   if(Number(lsGet("yks-lastsync")||0)>Number(r.t)){scheduleSync();return}
+   lsSet("yks-lastsync",String(r.t));
+   if(revision!==savingRevision42||pending42().length){scheduleSync();return}
+   setDirty(false);syMsg("Eşitlendi  "+new Date().toLocaleString("tr-TR"))
+  }else if(r.conflict){
+   if(Number(r.t)<Number(lsGet("yks-lastsync")||0)){scheduleSync();return}
+   const incoming=JSON.parse(r.data);
+   const local=S.cfg?.oly42,remote=incoming.cfg?.oly42;
+   const keepOlympiad=(local?.stamp||0)>(remote?.stamp||0);
+   const pending=pending42();
+   const changed=mergeSessions42(incoming);
+   if(keepOlympiad){incoming.cfg=incoming.cfg||{};incoming.cfg.oly42=local}
+   const merged=JSON.stringify(incoming);
+   applyServer({data:merged,t:r.t});
+   if(changed||keepOlympiad){scheduleSync();syMsg("Yeni kayıtlar birleştirildi, eşitleniyor…")}
+   else if(pending.length){putPending42([])}
+   else toast("Başka cihazdaki değişiklikler yüklendi. Son değişikliğini tekrar kontrol et.")
+  }else if(r.auth===false){showAuth("Oturum süresi doldu, tekrar giriş yap.")}
+  else syMsg("Eşitlenemedi: "+(r.error||"bilinmeyen hata"))
+ }catch(e){syMsg("Eşitleme bekliyor. Bağlanınca tekrar denenecek.")}
+ finally{pushing=false}
+}
 function scheduleSync(){if(quiet||!ME)return;setDirty(true);clearTimeout(syT);syT=setTimeout(function(){push(false)},1500)}
-function hasLocal(){try{var r=localStorage.getItem(KEY);if(!r)return false;var o=JSON.parse(r);return !!((o.tasks&&o.tasks.length)||(o.logs&&o.logs.length)||(o.denemeler&&o.denemeler.length)||(o.yanlis&&o.yanlis.length)||(o.hata&&o.hata.length)||(o.sorular&&o.sorular.length)||Object.keys(o.konu||{}).length)}catch(e){return false}}
+function hasLocal(){if(typeof ME==="string"&&ME&&pending42().length)return true;try{var r=localStorage.getItem(KEY);if(!r)return false;var o=JSON.parse(r);return !!((o.tasks&&o.tasks.length)||(o.logs&&o.logs.length)||(o.denemeler&&o.denemeler.length)||(o.yanlis&&o.yanlis.length)||(o.hata&&o.hata.length)||(o.sorular&&o.sorular.length)||Object.keys(o.konu||{}).length||o.cfg?.oly42)}catch(e){return false}}
 function applyServer(r){
+ if(ME&&pending42().length&&r.data){const fresh=JSON.parse(r.data);if(mergeSessions42(fresh)){applyChanged28({data:JSON.stringify(fresh),t:r.t});scheduleSync();return}}
  if(r.data===JSON.stringify(S)){lsSet("yks-lastsync",String(r.t));setDirty(false);return}
  return UI28.quiet(function(){applyChanged28(r)})
 }
@@ -1065,8 +1149,12 @@ function resetLocal(){quiet=true;S={tasks:[],logs:[],denemeler:[],goal:120};ensu
 async function reconcile(r,u){
  var prev=lsGet("yks-user")||"",local=hasLocal(),last=Number(lsGet("yks-lastsync")||0),dirty=!!lsGet("yks-dirty");
  ME=u;lsSet("yks-user",u);
+ if(prev===u&&last&&r.t&&Number(r.t)<last){restorePending42();renderAcc();return}
+ if(prev===u&&pending42().length){restorePending42();dirty=true;local=true}
+ if(window.restoreClockOwner42)window.restoreClockOwner42(u);
  if(!r.data){
   if(prev&&prev!==u)resetLocal();
+  restorePending42();
   if(hasLocal())await push(true);
  }else if(!local||(prev&&prev!==u)){applyServer(r)}
  else if(r.t===last){if(dirty)await push(false)}
@@ -1151,7 +1239,7 @@ $("mdl").addEventListener("click",function(e){if(e.target.id==="mdl"){closeModal
  else if(m==="delR"){var id=b.getAttribute("data-id");S.rutin=S.rutin.filter(function(r){return String(r.id)!==id});save();mRut();renderHome()}});
 
 /* alt menü */
-var phoneNav39=matchMedia("(max-width:599px), (max-width:759px) and (max-height:499px)");
+var phoneNav39=matchMedia("(max-width:759px), (orientation:portrait)");
 var NAVI=[["plan","list","Ödevler"],["prog","cal","Program"],["deneme","clip","Denemeler"],["analiz","bars","Analiz"],["sira","trophy","Sıralama"],(phoneNav39.matches?["yz","chat","Yapay zekâ"]:["ozet","doc","Özet"]),["more","dots","Daha fazla"]];
 if(document.documentElement.dataset.bar38==="pill")$("nav2").classList.add("e24-nav");
 $("nav2").innerHTML=NAVI.map(function(n){return'<button data-go="'+n[0]+'">'+ic(n[1],24)+'<span>'+n[2]+'</span></button>'}).join("");
@@ -1176,7 +1264,17 @@ function tmLabel(){FocusUI.label();window.Extras24?.running()}
 function tmTick(){FocusUI.syncTick()}
 
 function tmToggle(){if(T2.run){(T2.spans||(T2.spans=[])).push([T2.t0,Date.now()])}if(T2.run){T2.el=tmNow();T2.run=false}else{T2.t0=Date.now();T2.run=true}tmLabel();tmSessUpd()}
-function tmSave(){var s=tmNow();if(s<10){alert("10 saniyeden kısa süre kaydedilmez.");return}S.logs.push({date:T2.sd||iso(now6()),subj:T2.subj,sec:s,a:T2.st||Date.now()-s*1000,b:Date.now(),spans:(T2.spans||[]).concat(T2.run?[[T2.t0,Date.now()]]:[])});T2.spans=[];T2.el=0;T2.run=false;save();renderHome();tmLabel();tmTick()}
+function tmSave(){
+ const s=tmNow();
+ if(s<10){alert("10 saniyeden kısa süre kaydedilmez.");return}
+ const flight=window.YKS41?.timerStart(),end=Date.now(),start=T2.st||Math.round(end-s*1000);
+ const entry={sid42:'t'+start,date:T2.sd||T,subj:T2.subj||"Genel çalışma",sec:s,a:start,b:end,spans:(T2.spans||[]).concat(T2.run?[[T2.t0,end]]:[])};
+ if(!rememberSession42(entry))return;
+ T2.spans=[];T2.el=0;T2.run=false;T2.sd="";T2.st=0;
+ tmPersist();save();
+ if(ME&&getToken()){clearTimeout(syT);push(false)}
+ renderHome();tmLabel();tmTick();window.YKS41?.timerEnd(flight,s)
+}
 function tmReset(){if(tmNow()>60&&!confirm("Sayaç kaydedilmeden sıfırlansın mı?"))return;T2.spans=[];T2.el=0;T2.run=false;tmLabel();tmTick()}
 async function fsOpen(){document.documentElement.classList.add("clock25");$("fsT").classList.remove("hide");FocusUI.enter();tmLabel();try{if(navigator.wakeLock)wl2=await navigator.wakeLock.request("screen")}catch(e){}try{await document.documentElement.requestFullscreen()}catch(e){}}
 function fsClose(){document.documentElement.classList.remove("clock25");$("fsT").classList.add("hide");FocusUI.syncTick();try{if(wl2){wl2.release();wl2=null}if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
@@ -1389,8 +1487,13 @@ document.body.setAttribute("data-tab","plan");
 $("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)document.body.setAttribute("data-tab",b.getAttribute("data-t"))});
 
 /* sayaç yenilemede sıfırlanmasın */
-function tmPersist(){try{localStorage.setItem("yks-timer",JSON.stringify({el:T2.el,run:T2.run,t0:T2.t0,subj:T2.subj,sd:T2.sd,st:T2.st,spans:T2.spans}))}catch(e){}}
-try{var tp=JSON.parse(localStorage.getItem("yks-timer")||"null");if(tp&&typeof tp.el==="number"){T2.el=tp.el;T2.run=!!tp.run;T2.t0=tp.t0||Date.now();if(tp.sd)T2.sd=tp.sd;if(tp.st)T2.st=tp.st;if(Array.isArray(tp.spans))T2.spans=tp.spans;if(tp.subj)T2.subj=tp.subj}}catch(e){}
+function tmPersist(){
+ const owner=ME||lsGet("yks-user")||"";
+ const raw=JSON.stringify({owner,el:T2.el,run:T2.run,t0:T2.t0,subj:T2.subj,sd:T2.sd,st:T2.st,spans:T2.spans});
+ if(owner)lsSet("yks-clock42-"+owner,raw);
+ lsSet("yks-timer",raw)
+}
+try{var owner42=ME||lsGet("yks-user")||"",tp=JSON.parse((owner42&&lsGet("yks-clock42-"+owner42))||localStorage.getItem("yks-timer")||"null");if(tp&&(!tp.owner||tp.owner===owner42)&&typeof tp.el==="number"&&!S.logs.some(x=>tp.st&&x.sid42==="t"+tp.st)){T2.el=tp.el;T2.run=!!tp.run;T2.t0=tp.t0||Date.now();if(tp.sd)T2.sd=tp.sd;if(tp.st)T2.st=tp.st;if(Array.isArray(tp.spans))T2.spans=tp.spans;if(tp.subj)T2.subj=tp.subj}}catch(e){}
 var _tt=tmToggle,_ts=tmSave,_tr=tmReset;
 tmToggle=function(){_tt();tmPersist()};tmSave=function(){_ts();tmPersist()};tmReset=function(){_tr();tmPersist()};
 $("home2").addEventListener("change",function(e){if(e.target.id==="tmSubj")tmPersist()});
@@ -1634,7 +1737,7 @@ $("kdAdd").onclick=function(){if(!$("kdKonu").value)return;kdList.push({ders:$("
 function resetDForm(){window.Extras24?.entry(false,true);dEditId=null;kdList=[];renderKd();$("dName").value="";$("dSave").textContent="Denemeyi kaydet";$("dCancel").style.display="none";buildForm()}
 $("dSave").onclick=function(){var only=!$("ex24-direct").hidden,total=only?Extras24.direct():null;if(only&&total===null)return;var r=only?{sc:{}}:readForm();if(r.bad){alert("Bir dersin doğru+yanlış toplamı soru sayısını aşıyor.");return}
  var x={id:dEditId||Date.now(),type:$("dType").value,name:$("dName").value.trim()||"Deneme",date:$("dDate").value||T,sc:r.sc,totalNet:total,konular:kdList.slice()};
- if(dEditId)S.denemeler=S.denemeler.map(function(y){return y.id===dEditId?Object.assign({},y,x):y});else S.denemeler.push(x);
+ if(dEditId)S.denemeler=S.denemeler.map(function(y){return y.id===dEditId?Object.assign({},y,x):y});else {S.denemeler.push(x);window.YKS41?.examSaved(x)}
  save();Study.selectTrend(x.type);$("aType").value=x.type;resetDForm();renderDList();renderHome();renderAnaliz()};
 $("dCancel").onclick=resetDForm;
 function renderDList(){var l=S.denemeler.slice().sort(function(a,b){return a.date<b.date?1:-1});
@@ -1720,7 +1823,7 @@ function admDetail(x){var tb=[["ozet","Özet"],["odev","Ödevler"],["soru","Soru
  pills=function(o,f){var k=Object.keys(o||{});return k.length?k.map(function(a){return'<span class="pill">'+esc(a)+' · '+f(o[a])+'</span>'}).join(""):'<span style="color:var(--mut)">Kayıt yok</span>'},
  rt=function(r){return r?' · '+r.d+' D · '+r.y+' Y · '+r.b+' B'+(r.dk?' · '+r.dk+' dk':''):''},
  h='<div class="row" style="margin-top:8px"><button class="ghost sm" data-act="adb">‹ Kullanıcılar</button>'+avHtml(x.u,{seed:x.avSeed},34)+'<b style="font-size:1.1rem">'+esc(x.u)+'</b></div><div class="row">'+tb.map(function(t){return'<button class="'+(AD.tab===t[0]?"":"ghost ")+'sm" data-act="adt:'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>';
- if(AD.tab==="hesap")return h+'<div class="card"><div>Kayıt tarihi: <b>'+(x.olusturma?fd(x.olusturma):"—")+'</b></div><div>Son hareket: <b>'+(x.son?fd(x.son):"—")+'</b></div><div class="row" style="margin-top:10px"><button class="ghost sm" data-act="adm:setpw:'+esc(x.u)+'">Şifre değiştir</button><button class="ghost sm" data-act="adm:kick:'+esc(x.u)+'">Oturumları kapat</button><button class="ghost sm" data-act="adm:wipe:'+esc(x.u)+'">Verilerini sil</button><button class="ghost sm" data-act="adm:del:'+esc(x.u)+'">Hesabı sil</button><button class="ghost sm" data-act="adav:shuffle:'+esc(x.u)+'">Avatarı yenile</button><button class="ghost sm" data-act="adav:clear:'+esc(x.u)+'">Fotoğrafı kaldır</button></div></div>';
+ if(AD.tab==="hesap")return h+statusEditor42(x)+'<div class="card"><div>Kayıt tarihi: <b>'+(x.olusturma?fd(x.olusturma):"—")+'</b></div><div>Son hareket: <b>'+(x.son?fd(x.son):"—")+'</b></div><div class="row" style="margin-top:10px"><button class="ghost sm" data-act="adm:setpw:'+esc(x.u)+'">Şifre değiştir</button><button class="ghost sm" data-act="adm:kick:'+esc(x.u)+'">Oturumları kapat</button><button class="ghost sm" data-act="adm:wipe:'+esc(x.u)+'">Verilerini sil</button><button class="ghost sm" data-act="adm:del:'+esc(x.u)+'">Hesabı sil</button><button class="ghost sm" data-act="adav:shuffle:'+esc(x.u)+'">Avatarı yenile</button><button class="ghost sm" data-act="adav:clear:'+esc(x.u)+'">Fotoğrafı kaldır</button></div></div>';
  if(x.empty)return h+'<div class="empty">Bu kullanıcı henüz veri girmemiş.</div>';
  if(AD.tab==="ozet"){var dn=x.tasks.filter(function(t){return t.done}).length;
   return h+'<div class="grid stats"><div class="card stat"><b>'+fmtMin(x.min)+'</b><span>Çalışma</span></div><div class="card stat"><b>'+x.q+'</b><span>Çözülen soru</span><span style="display:block">'+x.qd+' D · '+x.qy+' Y · '+(x.qb||0)+' B</span></div><div class="card stat"><b>'+dn+'/'+x.tasks.length+'</b><span>Ödev</span></div><div class="card stat"><b>'+x.deneme.length+'</b><span>Deneme</span></div></div><h3>Derse göre süre</h3>'+pills(x.dersMin,fmtMin)+'<h3>Derse göre soru</h3>'+pills(x.dersQ,function(v){return v+" soru"})+'<h3>Sayaçlar</h3><span class="pill">31 · '+x.c31+'</span><span class="pill">Bünyamin’e azdım · '+x.c2+'</span>'}
@@ -2133,7 +2236,7 @@ async function syncPull(){
  if(syncing28||!getToken()||!ME||pushing||document.hidden)return;
  syncing28=true;
  try{
-  if(lsGet("yks-dirty")){await push(false);return}
+  if(lsGet("yks-dirty")||pending42().length){await push(false);return}
   if(UI28.updating())return;
   const prev=lsGet("yks-lastsync"),who=ME;
   const valid=()=>who===ME&&!pushing&&!lsGet("yks-dirty")&&prev===lsGet("yks-lastsync")&&!UI28.updating();
